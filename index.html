@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control Ahorro - Derecho Andalucía 2028</title>
+<style>
+body{font-family:system-ui,Arial;margin:0;background:#f2f4f8;color:#1b365d}header{background:#1b365d;color:#fff;padding:16px;text-align:center}header h1{margin:0;font-size:19px}header p{margin:6px 0 0;opacity:.9;font-size:13px}
+.wrap{max-width:900px;margin:auto;padding:12px}.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+h2{margin:0 0 10px;font-size:16px}label{font-size:13px;color:#444}input,select{width:100%;padding:10px;border:2px solid #d9e1f2;border-radius:10px;background:#eaf2ff;font-size:15px;box-sizing:border-box}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{font-size:26px;font-weight:800}.bar{height:18px;background:#e9edf4;border-radius:99px;overflow:hidden}.fill{height:100%;background:#2e9e5b;width:0%}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:#2c4d75;color:#fff;padding:8px;text-align:left}td{padding:8px;border-bottom:1px solid #eee}
+.btn{background:#1b365d;color:#fff;border:0;padding:11px 14px;border-radius:10px;width:100%;font-size:15px;margin-top:8px}
+.alert{background:#fff3cd;border:1px solid #ffcc00;padding:10px;border-radius:10px;font-size:13px}
+.small{font-size:12px;color:#666}.tabs{display:flex;gap:6px;overflow:auto;padding:10px}.tabs button{white-space:nowrap;border:0;padding:9px 12px;border-radius:99px;background:#fff}
+.tabs button.active{background:#1b365d;color:#fff}.hidden{display:none}canvas{width:100%;height:220px}
+.legend{display:flex;gap:12px;font-size:12px;margin-top:6px}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+</style></head><body>
+<header><h1>CONTROL DE AHORRO - DERECHO ANDALUCÍA SEPT 2028</h1><p>Meta: 10.852 € • Dic 2026 - May 2028</p></header>
+<div class="tabs" id="tabs"></div>
+<div class="wrap">
+<div id="tab-resumen" class="tab">
+<div class="card"><h2>1. Tus datos</h2><div class="grid">
+<div><label>Salario mensual neto (COP)</label><input id="salario" type="number" value="3000000"></div>
+<div><label>Prima legal (COP)</label><input id="prima" type="number" value="1500000"></div>
+<div><label>Tasa euro (COP / €)</label><input id="tasa" type="number" value="3770.31"></div>
+<div><label>Fondo emergencia aparte (COP)</label><input id="emerg" type="number" value="0"></div>
+</div></div>
+<div class="card"><h2>Tablero</h2><div class="big" id="totalCop">$0</div><div id="totalEur">0 € de 10.852 €</div><div class="bar"><div class="fill" id="fill"></div></div><p id="avance"></p><p class="small">Cuota quincenal sugerida: <b id="cuota"></b> • Te falta: <b id="falta"></b> • Dinero libre por quincena: <b id="libre"></b></p></div>
+
+<div class="card"><h2>📊 Tu gráfica de avance</h2>
+<canvas id="chart" width="800" height="220"></canvas>
+<div class="legend"><span><span class="dot" style="background:#2e9e5b"></span> Lo que llevas</span><span><span class="dot" style="background:#1b365d"></span> Donde deberías ir</span></div>
+<p class="small" id="msgGrafica"></p></div>
+
+<div class="card"><h2>Desglose 10.852 €</h2><table><tr><th>Rubro</th><th>€</th><th>COP</th></tr><tbody id="desglose"></tbody></table></div>
+<div class="card alert">⚠️ <b>VENTANA VISA:</b> De Dic 2027 a May 2028 NO retires.</div>
+</div>
+<div id="tab-quincena" class="tab hidden"><div class="card"><h2>2. Control Quincenal</h2><table><tr><th>Fecha</th><th>Programado</th><th>Aporte Real</th><th>Prima Real</th><th>Acumulado</th></tr><tbody id="quincenas"></tbody></table><button class="btn" onclick="guardar()">💾 Guardar todo</button></div></div>
+<div id="tab-hormiga" class="tab hidden"><div class="card"><h2>3. Ahorro Hormiga</h2>
+<div class="grid"><div><label>Concepto</label><input id="hConcepto" placeholder="Ej: vuelto almuerzo"></div><div><label>Monto</label><input id="hMonto" type="number" placeholder="20000"></div></div>
+<button class="btn" onclick="addHormiga()">+ Agregar hormiga</button><table><tr><th>Fecha</th><th>Concepto</th><th>Monto</th></tr><tbody id="hormigaList"></tbody></table><p><b>Total Hormiga: <span id="totalHormiga"></span></b></p></div></div>
+<div id="tab-divisas" class="tab hidden"><div class="card"><h2>4. Compra de Divisas</h2>
+<div class="grid"><div><label>Fecha</label><input id="dFecha" type="date"></div><div><label>Euros comprados</label><input id="dEuros" type="number" placeholder="100"></div><div><label>Tasa pagada</label><input id="dTasa" type="number" placeholder="3770"></div><div><label>Dónde</label><input id="dDonde" placeholder="Nu / Casa cambio"></div></div>
+<button class="btn" onclick="addDivisa()">+ Agregar compra</button><table><tr><th>Fecha</th><th>€</th><th>Tasa</th><th>COP pagado</th></tr><tbody id="divisasList"></tbody></table><p><b>Total euros: <span id="totalDivisas">0</span> €</b></p></div></div>
+<div id="tab-tramites" class="tab hidden"><div class="card"><h2>5. Trámites</h2><table><tr><th>Trámite</th><th>Costo €</th><th>Estado</th><th>Vence</th></tr><tbody id="tramites"></tbody></table></div></div>
+</div>
+<script>
+const RUBROS=[["Solvencia 12 meses",7200],["Matrícula Derecho",900],["Seguro médico",550],["Tiquetes ida/regreso",1100],["UNEDasiss",122],["Visa + BLS",95],["Certificado médico",85],["Instalación + TIE",800]];
+const FECHAS=["15 Dic 26","30 Dic 26","15 Ene 27","30 Ene 27","15 Feb 27","30 Feb 27","15 Mar 27","30 Mar 27","15 Abr 27","30 Abr 27","15 May 27","30 May 27","15 Jun 27","30 Jun 27","15 Jul 27","30 Jul 27","15 Ago 27","30 Ago 27","15 Sep 27","30 Sep 27","15 Oct 27","30 Oct 27","15 Nov 27","30 Nov 27","15 Dic 27","30 Dic 27","15 Ene 28","30 Ene 28","15 Feb 28","30 Feb 28","15 Mar 28","30 Mar 28","15 Abr 28","30 Abr 28","15 May 28","30 May 28"];
+const TRAMITES=[["Saber 11 + Diploma",0],["Apostilla 4 docs",35],["Solvencia 7.200€",7200],["UNEDasiss",122],["Preinscripción Andalucía",0],["Matrícula Derecho",900],["Seguro médico",550],["Certificado médico",85],["Visa + BLS",95],["Tiquetes",1100],["Instalación",780],["TIE",20]];
+let state=JSON.parse(localStorage.getItem("ahorro2028")||"{}");
+state.hormiga=state.hormiga||[{fecha:"2026-12-05",concepto:"Ahorro Hormiga - Cajita España 2028",monto:30600}];
+state.divisas=state.divisas||[]; state.quincenas=state.quincenas||Array(36).fill(0); state.primas=state.primas||Array(36).fill(0); state.tramites=state.tramites||Array(12).fill("Pendiente"); state.tramites[0]="Listo";
+function fmt(n){return "$"+Math.round(n).toLocaleString("es-CO")}
+function drawChart(real, ideal, meta){
+  const c=document.getElementById("chart"), ctx=c.getContext("2d");
+  ctx.clearRect(0,0,800,220);
+  ctx.strokeStyle="#eee"; ctx.beginPath(); ctx.moveTo(40,20); ctx.lineTo(40,190); ctx.lineTo(790,190); ctx.stroke();
+  ctx.fillStyle="#666"; ctx.font="11px Arial"; ctx.fillText("Meta 10.852 €", 620, 30); ctx.fillText("$0", 5, 195);
+  // ideal - azul punteada
+  ctx.strokeStyle="#1b365d"; ctx.setLineDash([5,4]); ctx.lineWidth=2; ctx.beginPath();
+  ideal.forEach((v,i)=>{let x=40+i*(740/35), y=190-(v/meta)*160; if(i==0) ctx.moveTo(x,y); else ctx.lineTo(x,y)}); ctx.stroke(); ctx.setLineDash([]);
+  // real - verde
+  ctx.strokeStyle="#2e9e5b"; ctx.lineWidth=3; ctx.beginPath();
+  real.forEach((v,i)=>{let x=40+i*(740/35), y=190-(v/meta)*160; if(i==0) ctx.moveTo(x,y); else ctx.lineTo(x,y)}); ctx.stroke();
+  // puntos
+  real.forEach((v,i)=>{let x=40+i*(740/35), y=190-(v/meta)*160; ctx.fillStyle="#2e9e5b"; ctx.beginPath(); ctx.arc(x,y,4,0,7); ctx.fill();});
+  // etiquetas meses
+  ctx.fillStyle="#666"; ["Dic 26","Jun 27","Dic 27","May 28"].forEach((t,i)=>{ctx.fillText(t, 40+i*240, 210)});
+}
+function calc(){
+ let salario=+document.getElementById("salario").value||0, prima=+document.getElementById("prima").value||0, tasa=+document.getElementById("tasa").value||3770;
+ let metaCop=10852*tasa;
+ let totalQuin=state.quincenas.reduce((a,b)=>a+ +b,0)+state.primas.reduce((a,b)=>a+ +b,0);
+ let totalHorm=state.hormiga.reduce((a,b)=>a+ +b.monto,0);
+ let total=totalQuin+totalHorm;
+ let pendientes=state.quincenas.filter(x=>!x).length;
+ let cuota=Math.max(0,Math.round((metaCop-(3*prima)-total)/Math.max(1,pendientes)));
+ document.getElementById("totalCop").textContent=fmt(total);
+ document.getElementById("totalEur").textContent=(total/tasa).toFixed(1)+" € de 10.852 €";
+ document.getElementById("fill").style.width=Math.min(100,total/metaCop*100)+"%";
+ document.getElementById("avance").textContent="Avance: "+(total/metaCop*100).toFixed(1)+"%";
+ document.getElementById("cuota").textContent=fmt(cuota); document.getElementById("falta").textContent=fmt(Math.max(0,metaCop-total));
+ document.getElementById("libre").textContent=fmt(salario/2-cuota);
+ document.getElementById("desglose").innerHTML=RUBROS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]} €</td><td>${fmt(r[1]*tasa)}</td></tr>`).join("");
+ let acum=0, real=[], ideal=[]; let acumIdeal=0;
+ FECHAS.forEach((f,i)=>{ acum+= (+state.quincenas[i]||0)+(+state.primas[i]||0); real.push(acum+totalHorm); acumIdeal+= cuota + ((i==1||i==13||i==25)?prima:0); ideal.push(acumIdeal); });
+ drawChart(real, ideal, metaCop);
+ document.getElementById("msgGrafica").textContent = total===0 ? "Empieza el 15 Dic y verás la línea verde subir." : (real[real.length-1]>=ideal[ideal.length-1] ? "Vas bien, vas por encima del plan ✅" : "Vas en "+(total/metaCop*100).toFixed(1)+"%. Si sigues con la cuota de "+fmt(cuota)+" llegas a May 2028.");
+ document.getElementById("quincenas").innerHTML=FECHAS.map((f,i)=>{let a=0; for(let k=0;k<=i;k++) a+=(+state.quincenas[k]||0)+(+state.primas[k]||0); let prog = (i==1||i==13||i==25)? cuota+prima: cuota; return `<tr><td>${f}</td><td>${fmt(prog)}</td><td><input type="number" value="${state.quincenas[i]||""}" onchange="state.quincenas[${i}]=+this.value||0;calc()"></td><td><input type="number" value="${state.primas[i]||""}" onchange="state.primas[${i}]=+this.value||0;calc()"></td><td>${fmt(a)}</td></tr>`}).join("");
+ document.getElementById("hormigaList").innerHTML=state.hormiga.map(h=>`<tr><td>${h.fecha}</td><td>${h.concepto}</td><td>${fmt(h.monto)}</td></tr>`).join("");
+ document.getElementById("totalHormiga").textContent=fmt(totalHorm);
+ document.getElementById("divisasList").innerHTML=state.divisas.map(d=>`<tr><td>${d.fecha}</td><td>${d.euros}</td><td>${d.tasa}</td><td>${fmt(d.euros*d.tasa)}</td></tr>`).join("");
+ document.getElementById("totalDivisas").textContent=state.divisas.reduce((a,b)=>a+ +b.euros,0);
+ document.getElementById("tramites").innerHTML=TRAMITES.map((t,i)=>`<tr><td>${t[0]}</td><td>${t[1]} €</td><td><select onchange="state.tramites[${i}]=this.value;calc()"><option ${state.tramites[i]=="Pendiente"?"selected":""}>Pendiente</option><option ${state.tramites[i]=="Listo"?"selected":""}>Listo</option></select></td><td>3 meses</td></tr>`).join("");
+}
+function guardar(){localStorage.setItem("ahorro2028",JSON.stringify(state));alert("Guardado ✅")}
+function addHormiga(){let m=+document.getElementById("hMonto").value; if(!m) return alert("Pon el monto"); state.hormiga.push({fecha:new Date().toISOString().slice(0,10),concepto:document.getElementById("hConcepto").value||"Ahorro hormiga",monto:m}); document.getElementById("hMonto").value=""; calc(); guardar();}
+function addDivisa(){let e=+document.getElementById("dEuros").value, t=+document.getElementById("dTasa").value; if(!e) return alert("Pon los euros"); state.divisas.push({fecha:document.getElementById("dFecha").value||new Date().toISOString().slice(0,10),euros:e,tasa:t}); calc(); guardar();}
+let tabs=[["resumen","Resumen"],["quincena","Quincenas"],["hormiga","Hormiga"],["divisas","Divisas"],["tramites","Trámites"]];
+document.getElementById("tabs").innerHTML=tabs.map(t=>`<button onclick="showTab('${t[0]}',this)">${t[1]}</button>`).join("");
+function showTab(id,btn){document.querySelectorAll(".tab").forEach(e=>e.classList.add("hidden")); document.getElementById("tab-"+id).classList.remove("hidden"); document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active")); if(btn) btn.classList.add("active");}
+document.querySelectorAll("input").forEach(i=>i.addEventListener("input",calc));
+calc(); document.querySelector(".tabs button").classList.add("active");
+</script></body></html>
