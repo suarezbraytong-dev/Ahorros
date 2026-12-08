@@ -22,6 +22,7 @@ main{max-width:980px;margin:0 auto;padding:12px}
 .small{color:#64748b;font-size:13px}
 .bar{height:16px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:10px 0}
 .fill{height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);width:0%}
+.fill-green{height:100%;background:#16a34a;width:0%}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{padding:9px 6px;border-bottom:1px solid #f1f5f9;text-align:left}
 input,select{padding:11px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;width:100%}
@@ -38,10 +39,12 @@ button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:poin
 canvas{max-height:300px;width:100%}
 .mini{font-size:12px;padding:6px 8px}
 .yellow{background:#fff2cc}
+.llenado-row{padding:10px 0;border-bottom:1px solid #f1f5f9}
+.llenado-row:last-child{border:0}
 </style>
 </head>
 <body>
-<header><h1>🇪🇸 CONTROL DE AHORRO - ESTUDIO EN DERECHO ANDALUCÍA (2028)</h1><p>Andalucía</p></header>
+<header><h1>CONTROL DE AHORRO - GRADO EN DERECHO ANDALUCÍA (2028)</h1><p>Andalucía</p></header>
 <div class="tabs">
 <button class="active" onclick="tab('resumen',this)">1. Resumen y Metas</button>
 <button onclick="tab('quincenal',this)">2. Control Quincenal</button>
@@ -60,14 +63,23 @@ canvas{max-height:300px;width:100%}
 <div class="kpi"><span class="small">Meta total integral ($ COP)</span><b id="metaCOP">$40.915.404</b></div>
 <div class="kpi"><span class="small">Ahorrado en quincenas y primas</span><b id="totQ">$0</b></div>
 <div class="kpi"><span class="small">Ahorrado Hormiga</span><b id="totH">$30.600</b></div>
-<div class="kpi yellow"><span class="small">Ahorro fijo</span><b id="ahorroQAj">$1.010.689</b><span class="small" id="ahorroQNota"></span></div>
-<div class="kpi"><span class="small">Ingreso quincenal = Salario / 2</span><b id="ingQ">$1.500.000</b></div>
+<div class="kpi yellow"><span class="small">Ahorro fijo por quincena</span><b id="ahorroQAj">$1.010.689</b><span class="small" id="ahorroQNota"></span></div>
+<div class="kpi"><span class="small">Ingreso quincenal</span><b id="ingQ">$1.500.000</b></div>
 <div class="kpi"><span class="small">Dinero libre por quincena = Ingreso - Ahorro</span><b id="libreQ">$489.311</b></div>
 <div class="kpi"><span class="small">Saldo pendiente</span><b id="saldoP">$40.884.804</b></div>
 <div class="kpi"><span class="small">% Avance = Total / Meta</span><b id="pctAv">0,07%</b></div>
 <div class="kpi"><span class="small">Rendimientos acumulados</span><b id="rendTot">$0</b></div>
 </div></div>
-<div class="card"><b>📊 Presupuesto Integral</b><div style="height:280px"><canvas id="chartDona"></canvas></div></div>
+
+<!-- NUEVO: LLENADO POR PRECIO MENOR -->
+<div class="card"><b>Cómo se va llenando tu plata - Del más barato al más caro</b>
+<p class="small">Cada peso que ingresas en Hormiga o Quincena llena primero el trámite más barato. Cuando uno se llena al 100%, pasa al siguiente. Así siempre ves cuál ya puedes pagar.</p>
+<div id="llenadoLista"></div>
+<p class="small" id="llenadoResumen" style="font-weight:700;text-align:center"></p>
+</div>
+
+<div class="card"><b>📊 Tu Medidor de Avance - Meta 10.852 €</b><div style="height:240px"><canvas id="chartDona"></canvas></div><p class="small" id="textoMedidor" style="text-align:center;font-weight:700">Llevas $30.600 de $40.915.404 • 0,07%</p></div>
+<div class="card"><b>📊 Presupuesto Integral - Cómo se reparte</b><p class="small" id="listaPresupuesto"></p></div>
 <div class="card"><b>📈 Tu camino al ahorro - Proyección vs Real</b><p class="small">Línea naranja = lo que deberías llevar. Línea verde = lo que llevas de verdad. La verde sube sola cuando registras quincena u Hormiga.</p><div style="height:280px"><canvas id="chartLinea"></canvas></div></div>
 <div class="card"><b>DESGLOSE PRESUPUESTO INTEGRAL PRIMER AÑO (SIN APOSTILLAS)</b>
 <table><tr><th>Concepto</th><th>EUR</th><th>COP</th><th>Momento</th></tr>
@@ -81,19 +93,20 @@ canvas{max-height:300px;width:100%}
 <tr><td>&nbsp;&nbsp;&nbsp;5.3 Cert. médico RSI 2005 y copias</td><td>85 €</td><td id="c22"></td><td>Mayo 2028</td></tr>
 <tr><td>6. Instalación (Fianza + tasa TIE)</td><td>800 €</td><td id="c23"></td><td>Agosto – Septiembre 2028</td></tr>
 <tr><td><b>TOTAL</b></td><td><b>10.852 €</b></td><td id="c24"></td><td>Meta a Mayo 2028</td></tr></table>
-<p class="small">Nota Excel Hoja 5: Apostilla 35 € ($131.961) NO está en meta base, por eso Gastos total es 10.887 €.</p></div>
+<p class="small">Nota: Apostilla 35 € ($131.961)</p></div>
 </div>
-<div id="quincenal" class="hidden"><div class="card"><b>REGISTRO QUINCENAL (DÍAS 15 Y 30 · DIC 2026 – MAY 2028)</b><p class="small">Aporte Real y Prima Real. Acumulado = anterior + aporte + prima. Rend. = (Acum + Rend. anterior + Hormiga) x ((1+E.A.)^(1/24)-1).</p>
+<div id="quincenal" class="hidden"><div class="card"><b>REGISTRO QUINCENAL (DÍAS 15 Y 30 · DIC 2026 – MAY 2028)</b><p class="small"></p>
 <div class="row"><input id="aporteQ" type="number" placeholder="Aporte Real Quincena ($)"><input id="primaQ" type="number" placeholder="Prima Real ($) - 0 si no hay"></div>
 <div class="row" style="margin-top:8px"><button class="btn" onclick="addQuincena()">+ Registrar Quincena</button><button onclick="editQuincenaSel()">✏️ Editar última</button></div>
 <table><tr><th>#</th><th>Fecha</th><th>Mes</th><th>Ahorro Prog.</th><th>Prima Prog.</th><th>Aporte Real</th><th>Prima Real</th><th>Acumulado</th><th>Acum EUR</th><th>Rend.</th><th>Pend.</th><th>Estado</th></tr><tbody id="tablaQ"></tbody></table>
 <p class="small" id="totQ2"></p></div></div>
 <div id="checklist" class="hidden"><div class="card"><b>CHECKLIST DE HITOS - Pendiente / En proceso / Listo</b><p class="small">Toca el botón para cambiar: Pendiente → En proceso → Listo</p><table><tr><th>Fecha</th><th>Categoría</th><th>Tarea</th><th>Estado</th></tr><tbody id="tablaCheck"></tbody></table></div></div>
-<div id="hormiga" class="hidden"><div class="card"><b>🐜 ALCANCÍA DIGITAL - AHORRO DE A POQUITO</b><div class="small">Acumulado Hormiga</div><div class="big" id="hormigaTotal">$30.600</div><p class="small">Al ingresar aquí, tu cuota por quincena baja automáticamente.</p>
+<div id="hormiga" class="hidden"><div class="card"><b>🐜 ALCANCÍA DIGITAL - AHORRO DE A POQUITO</b><div class="small">Acumulado Hormiga</div><div class="big" id="hormigaTotal">$30.600</div><p class="small">Al ingresar aquí, tu cuota por quincena baja automáticamente y se llena el trámite más barato.</p>
 <div class="row"><input id="conceptoH" placeholder="Concepto Ej: Vueltos"><input id="montoH" type="number" placeholder="Monto ($)"></div><div class="row" style="margin-top:8px"><select id="medioH"><option>Cajita "España 2028"</option><option>Nequi</option><option>Daviplata</option><option>Efectivo</option></select><button class="btn" onclick="addHormiga()">+ Ahorrar</button></div>
 <table style="margin-top:12px"><tr><th>#</th><th>Fecha</th><th>Concepto</th><th>Medio</th><th>Monto</th><th>Acumulado</th><th>EUR</th><th>Acción</th></tr><tbody id="tablaH"></tbody></table></div></div>
 <div id="gastos" class="hidden"><div class="card"><b>CONTROL INDIVIDUAL DE TRÁMITES</b><p class="small" id="resGastos"></p>
-<table><tr><th>#</th><th>Trámite</th><th>Fecha</th><th>EUR</th><th>COP</th><th>Notas</th><th>¿Ya lo tengo?</th><th>Valor Cubierto</th></tr><tbody id="tablaG"></tbody></table></div></div>
+<p class="small" style="color:#16a34a;font-weight:700">✅ Ahora el llenado es automático: tu ahorro total se reparte del trámite más barato al más caro. La columna "Cubierto con tu ahorro" sube sola cuando metes plata.</p>
+<table><tr><th>#</th><th>Trámite</th><th>Fecha</th><th>EUR</th><th>COP</th><th>Notas</th><th>¿Ya lo tengo?</th><th>Cubierto con tu ahorro</th></tr><tbody id="tablaG"></tbody></table></div></div>
 </main>
 <script>
 var chartDona = null;
@@ -110,9 +123,25 @@ let meses=["Dic 2026","Dic 2026","Ene 2027","Ene 2027","Feb 2027","Feb 2027","Ma
 let primasProg=[0,1500000,0,0,0,0,0,0,0,0,0,0,0,1500000,0,0,0,0,0,0,0,0,0,0,0,1500000,0,0,0,0,0,0,0,0,0,0];
 let checks=[["Dic 2026","Finanzas","Abrir cuenta de alto rendimiento en Colombia y activar ahorro quincenal"],["Ene 2027","Académico","Descargar certificado Saber 11 (200 pts) con firma digital ICFES y verificar diploma/acta"],["Jun 2027","Finanzas","Depositar prima de junio ($1,5M) y ejecutar Bloque 1 de compra de divisas (~$15M)"],["Oct – Nov 2027","Académico","Apostillar en línea (Cancillería) diploma, acta de grado, notas 10°/11° y Saber 11"],["Nov 2027","Finanzas","HITO CLAVE: Alcanzar los 7.200 € de solvencia en cuenta antes de ventana consular"],["Dic 2027","Finanzas","Depositar prima de diciembre ($1,5M) y mantener extractos bancarios estables (6 meses)"],["Ene – Feb 2028","Académico","Solicitar acreditación digital en UNEDasiss (equivalencia 5,000 sobre 10, sin PCE)"],["Mar 2028","Universidad","Preinscripción Fase Extranjeros Distrito Único Andaluz (1.ª opción: Grado en Derecho)"],["Abr – May 2028","Universidad","Pagar prematrícula/matrícula 1.er año Derecho (~900 €) y descargar carta de admisión"],["May – Jun 2028","Visa Bogotá","Contratar seguro médico español sin copagos, certificado médico RSI 2005 y cita BLS Bogotá"],["Sep 2028","Andalucía","Viajar a Andalucía, empadronarse en Ayuntamiento y solicitar cita TIE en primeros 30 días"]];
 let gastos=[["Certificado Saber 11 (ICFES) + Diploma y Acta","Ene 2027",0,"Descarga digital gratuita (mín. 200 pts)"],["Apostilla en línea Cancillería (4 documentos)","Oct – Nov 2027",35,"Estimado ~31.000 COP c/u (no incluido en meta base)"],["Fondo de Solvencia Económica (12 meses IPREM)","Nov 2027",7200,"Intacto en cuenta (600 €/mes × 12 meses)"],["Acreditación digital UNEDasiss (sin PCE)","Ene – Feb 2028",122,"Equivalencia bachillerato colombiano (5,000/10)"],["Preinscripción Distrito Único Andaluz","Mar 2028",0,"Trámite gratuito en línea (1.ª opción Derecho)"],["Matrícula 1.er año Grado en Derecho (60 ECTS)","Abr – May 2028",900,"Pago directo a universidad tras carta de admisión"],["Seguro médico privado español anual","May 2028",550,"Sin copagos, sin carencias y con repatriación"],["Certificado médico oficial (RSI 2005) y copias","May 2028",85,"Médico autorizado + apostilla/legalización"],["Tasa visado nacional estudiante + BLS Bogotá","May – Jun 2028",95,"Pago en efectivo en COP el día de la cita"],["Tiquetes aéreos internacionales (Ida y regreso)","May – Jul 2028",1100,"Ruta Cali/Bogotá – España (con flexibilidades)"],["Instalación inicial en Andalucía (Fianza piso)","Ago – Sep 2028",780,"Mes de fianza + primer mes de habitación/residencia"],["Empadronamiento y Tasa TIE (Modelo 790-012)","Sep 2028",20,"Cita huella policía dentro de primeros 30 días"]];
+
 function fmt(n){return '$'+Math.round(n).toLocaleString('es-CO')}
 function fmtPct(n){return (n*100).toFixed(2).replace('.',',')+'%'}
 function save(){localStorage.setItem('andalucia_v6',JSON.stringify({P,state}));pintar();}
+
+// NUEVO: Reparto del ahorro del más barato al más caro
+function calcLlenado(totalDisponible){
+  let resto = totalDisponible;
+  let orden = gastos.map((g,i)=>({idx:i,eur:g[2],cop:g[2]*P.tasa})).sort((a,b)=>a.cop-b.cop);
+  let cubierto = {};
+  orden.forEach(o=>{
+    if(o.cop===0){ cubierto[o.idx]=0; return; }
+    let toma = Math.min(o.cop, resto);
+    cubierto[o.idx]=toma;
+    resto -= toma;
+  });
+  return {cubierto, orden, resto};
+}
+
 function calc(){
 let totalH=state.hormiga.reduce((a,b)=>a+b.monto,0);
 let totalQ=state.quincenas.reduce((a,b)=>a+(b.aporte||0)+(b.prima||0),0);
@@ -129,26 +158,43 @@ return {totalH,totalQ,total,pendientes,completados,META,qAj,ingQ,libre,rendArr,r
 }
 function pintar(){
 let c=calc();
+let llenado = calcLlenado(c.total);
 document.getElementById('totalCOP').textContent=fmt(c.total);
 document.getElementById('totalEUR').textContent='€'+(c.total/P.tasa).toFixed(2)+' • Meta: '+fmt(c.META);
 document.getElementById('fill').style.width=Math.max(0.5,c.total/c.META*100)+'%';
 document.getElementById('pct').textContent=fmtPct(c.total/c.META)+' • Falta: '+fmt(Math.max(0,c.META-c.total))+' • Completado: '+c.completados+' / 36';
 document.getElementById('metaCOP').textContent=fmt(c.META);
 document.getElementById('totQ').textContent=fmt(c.totalQ);document.getElementById('totH').textContent=fmt(c.totalH);
-document.getElementById('ahorroQAj').textContent=fmt(c.qAj);document.getElementById('ahorroQNota').textContent='Pendientes: '+c.pendientes+' • (Meta - 3 Primas - Total) / Pendientes';
+document.getElementById('ahorroQAj').textContent=fmt(c.qAj);document.getElementById('ahorroQNota').textContent='Pendientes: '+c.pendientes+'';
 document.getElementById('ingQ').textContent=fmt(c.ingQ);document.getElementById('libreQ').textContent=fmt(c.libre);
 document.getElementById('saldoP').textContent=fmt(Math.max(0,c.META-c.total));document.getElementById('pctAv').textContent=fmtPct(c.total/c.META);document.getElementById('rendTot').textContent=fmt(c.rendTot);
 let vals=[7200,900,550,1100,302,122,95,85,800,10852];let ids=['c15','c16','c17','c18','c19','c20','c21','c22','c23','c24'];
 vals.forEach((v,i)=>document.getElementById(ids[i]).textContent=fmt(v*P.tasa));
 document.getElementById('hormigaTotal').textContent=fmt(c.totalH);
+
+// PINTAR LLENADO POR PRECIO MENOR
+let htmlLlenado='';
+let completos=0;
+llenado.orden.forEach(o=>{
+  let g=gastos[o.idx];
+  let cub=llenado.cubierto[o.idx]||0;
+  let pct = o.cop===0 ? 100 : Math.min(100, cub/o.cop*100);
+  if(pct>=100) completos++;
+  let estado = pct>=100 ? '✅ LLENO' : pct>0 ? '🟡 '+pct.toFixed(1).replace('.',',')+'% llenando...' : '⚪ Falta '+fmt(o.cop);
+  htmlLlenado += '<div class="llenado-row"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+g[0]+'</b><span><b>'+fmt(cub)+' / '+fmt(o.cop)+'</b> • '+estado+'</span></div><div class="bar" style="height:12px;margin:6px 0"><div class="fill-green" style="width:'+pct+'%"></div></div><div class="small">'+g[2]+' € • Falta: '+fmt(Math.max(0,o.cop-cub))+'</div></div>';
+});
+document.getElementById('llenadoLista').innerHTML=htmlLlenado;
+document.getElementById('llenadoResumen').textContent='Con '+fmt(c.total)+' ya tienes '+completos+' de 12 trámites llenos al 100% • Siguiente por llenar: '+(llenado.orden.find(o=>{let cub=llenado.cubierto[o.idx]||0; return o.cop>0 && cub<o.cop}) ? gastos[llenado.orden.find(o=>{let cub=llenado.cubierto[o.idx]||0; return o.cop>0 && cub<o.cop}).idx][0] : '¡Todo lleno!');
+
 let h=document.getElementById('tablaH'),acc=0;h.innerHTML='';state.hormiga.forEach((x,i)=>{acc+=x.monto;h.innerHTML+='<tr><td>'+(i+1)+'</td><td>'+x.fecha+'</td><td>'+x.concepto+'</td><td>'+x.medio+'</td><td>'+fmt(x.monto)+'</td><td>'+fmt(acc)+'</td><td>€'+(acc/P.tasa).toFixed(2)+'</td><td><button class="mini" onclick="editHormiga('+i+')">✏️</button> <button class="mini" onclick="delHormiga('+i+')">🗑️</button></td></tr>'});
 let q=document.getElementById('tablaQ'),accQ=0;q.innerHTML='';fechas.forEach((f,i)=>{let r=state.quincenas[i]||{aporte:0,prima:0};accQ+=(r.aporte||0)+(r.prima||0);let comp=(r.aporte||0)+(r.prima||0)>0;q.innerHTML+='<tr><td>'+(i+1)+'</td><td>'+f+'</td><td>'+meses[i]+'</td><td>'+fmt(c.qAj)+'</td><td>'+fmt(primasProg[i])+'</td><td>'+fmt(r.aporte||0)+'</td><td>'+fmt(r.prima||0)+'</td><td>'+fmt(accQ)+'</td><td>€'+(accQ/P.tasa).toFixed(2)+'</td><td>'+fmt(c.rendArr[i])+'</td><td>'+(comp?0:1)+'</td><td>'+(comp?'Completado':'Pendiente')+'</td></tr>'});
 document.getElementById('totQ2').textContent='TOTALES: Ahorro Prog. '+fmt(c.qAj*36)+' • Primas Prog. '+fmt(4500000)+' • Aporte Real '+fmt(state.quincenas.reduce((a,b)=>a+(b.aporte||0),0))+' • Prima Real '+fmt(state.quincenas.reduce((a,b)=>a+(b.prima||0),0))+' • Acum '+fmt(accQ)+' • Rend. '+fmt(c.rendTot)+' • Pend. '+c.pendientes+' • '+c.completados+' / 36';
 let ch=document.getElementById('tablaCheck');ch.innerHTML='';checks.forEach((x,i)=>{let s=state.check[i];let cls=s==='Listo'?'ok':s==='En proceso'?'proc':'pend';ch.innerHTML+='<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td><button class="'+cls+' badge" onclick="cycleCheck('+i+')">'+s+'</button></td></tr>'});
-let g=document.getElementById('tablaG');g.innerHTML='';let cubEUR=0,cubCOP=0,totEUR=0,totCOP=0;gastos.forEach((x,i)=>{let s=state.gastos[i];let cub=s==='Listo'?x[2]:0;cubEUR+=cub;cubCOP+=s==='Listo'?x[2]*P.tasa:0;totEUR+=x[2];totCOP+=x[2]*P.tasa;let cls=s==='Listo'?'ok':'pend';g.innerHTML+='<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+' €</td><td>'+fmt(x[2]*P.tasa)+'</td><td>'+x[3]+'</td><td><button class="'+cls+' badge" onclick="toggleGasto('+i+')">'+s+'</button></td><td>'+cub+' €</td></tr>'});
-g.innerHTML+='<tr><td></td><td><b>TOTAL GENERAL</b></td><td></td><td><b>'+totEUR+' €</b></td><td><b>'+fmt(totCOP)+'</b></td><td></td><td><b>'+state.gastos.filter(s=>s==='Listo').length+' / 12 Listos</b></td><td><b>'+cubEUR+' €</b></td></tr>';
-document.getElementById('resGastos').textContent='Total Presupuesto: '+totEUR+' € / '+fmt(totCOP)+' • Cubierto: '+cubEUR+' € / '+fmt(cubCOP)+' • Saldo: '+(totEUR-cubEUR)+' € • Avance: '+fmtPct(totEUR?cubEUR/totEUR:0);
+let g=document.getElementById('tablaG');g.innerHTML='';let cubEUR=0,cubCOP=0,totEUR=0,totCOP=0;gastos.forEach((x,i)=>{let s=state.gastos[i];let cub=llenado.cubierto[i]||0;let pctCub = x[2]===0?100:Math.min(100,cub/(x[2]*P.tasa)*100);cubEUR+=cub/P.tasa;cubCOP+=cub;totEUR+=x[2];totCOP+=x[2]*P.tasa;let cls=s==='Listo'?'ok':'pend';g.innerHTML+='<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+' €</td><td>'+fmt(x[2]*P.tasa)+'</td><td>'+x[3]+'</td><td><button class="'+cls+' badge" onclick="toggleGasto('+i+')">'+s+'</button></td><td><b>'+fmt(cub)+'</b> de '+fmt(x[2]*P.tasa)+' • '+pctCub.toFixed(1).replace('.',',')+'% '+(pctCub>=100?'✅':'')+'</td></tr>'});
+g.innerHTML+='<tr><td></td><td><b>TOTAL GENERAL</b></td><td></td><td><b>'+totEUR+' €</b></td><td><b>'+fmt(totCOP)+'</b></td><td></td><td><b>'+state.gastos.filter(s=>s==='Listo').length+' / 12 Listos</b></td><td><b>'+fmt(cubCOP)+'</b></td></tr>';
+document.getElementById('resGastos').textContent='Total Presupuesto: '+totEUR+' € / '+fmt(totCOP)+' • Cubierto con tu ahorro (del más barato al más caro): '+fmt(cubCOP)+' • Saldo: '+fmt(Math.max(0,totCOP-cubCOP))+' • Avance: '+fmtPct(totCOP?cubCOP/totCOP:0);
 if(chartLinea){try{updateLinea();}catch(e){}}
+if(chartDona){try{updateMedidor();}catch(e){}}
 }
 function addHormiga(){let m=parseInt(document.getElementById('montoH').value);if(!m)return alert('Escribe monto');state.hormiga.push({fecha:new Date().toLocaleDateString('es-CO'),concepto:document.getElementById('conceptoH').value||'Ahorro Hormiga',medio:document.getElementById('medioH').value,monto:m});document.getElementById('montoH').value='';save();}
 function delHormiga(i){if(confirm('¿Borrar '+fmt(state.hormiga[i].monto)+'?')){state.hormiga.splice(i,1);save();}}
@@ -174,11 +220,30 @@ chartLinea.data.datasets[1].data=datosFinal;
 chartLinea.data.datasets[1].label='Ahorro real '+fmt(c.total);
 chartLinea.update();
 }
-chartDona=new Chart(document.getElementById('chartDona'),{type:'doughnut',data:{labels:['Solvencia 7.200€','Matrícula 900€','Seguro 550€','Tiquetes 1.100€','Trámites 302€','Instalación 800€'],datasets:[{data:[7200,900,550,1100,302,800],backgroundColor:['#1b365d','#f59e0b','#16a34a','#ef4444','#3b82f6','#8b5cf6'],borderWidth:2,borderColor:'#ffffff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){return ' '+c.label+': €'+c.parsed.toLocaleString('es-CO');}}}}}});
+function updateMedidor(){
+let c=calc();
+let falta=Math.max(0,c.META-c.total);
+chartDona.data.datasets[0].data=[c.total,falta];
+chartDona.update();
+let el=document.getElementById('textoMedidor');
+if(el)el.textContent='Llevas '+fmt(c.total)+' de '+fmt(c.META)+' • '+fmtPct(c.total/c.META)+' • Falta '+fmt(falta);
+let lista=document.getElementById('listaPresupuesto');
+if(lista){
+let items=[['Solvencia 7.200 €',7200],['Matrícula 900 €',900],['Seguro 550 €',550],['Tiquetes 1.100 €',1100],['Trámites 302 €',302],['Instalación 800 €',800]];
+let html='';
+items.forEach(function(it){
+let pct=(it[1]/10852*100).toFixed(1);
+html+='<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9"><span>'+it[0]+'</span><b>'+fmt(it[1]*P.tasa)+' • '+pct+'%</b></div>';
+});
+lista.innerHTML=html;
+}
+}
+chartDona=new Chart(document.getElementById('chartDona'),{type:'doughnut',data:{labels:['Ahorrado','Falta'],datasets:[{data:[30600,40915404-30600],backgroundColor:['#16a34a','#e2e8f0']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){return ' '+c.label+': $'+c.parsed.toLocaleString('es-CO');}}}}}});
 var prog=[2021378,6070000,10100000,15600000,19700000,23700000,29300000,33300000,37400000,40915404];
-chartLinea=new Chart(document.getElementById('chartLinea'),{type:'line',data:{labels:['Dic 26','Feb 27','Abr 27','Jun 27','Ago 27','Oct 27','Dic 27','Feb 28','Abr 28','May 28'],datasets:[{label:'Proyección acumulada',data:prog,borderColor:'#f59e0b',backgroundColor:'#f59e0b',tension:0.3,fill:false,pointRadius:4},{label:'Ahorro real',data:[30600,null,null,null,null,null,null,null,null,null],borderColor:'#16a34a',backgroundColor:'#16a34a',tension:0.3,fill:false,pointRadius:5,spanGaps:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){return ' '+c.dataset.label+': $'+(c.parsed.y||0).toLocaleString('es-CO');}}}},scales:{y:{ticks:{callback:function(v){return '$'+(v/1000000).toFixed(1)+'M';}}}}}});
+chartLinea=new Chart(document.getElementById('chartLinea'),{type:'line',data:{labels:['Dic 26','Feb 27','Abr 27','Jun 27','Ago 27','Oct 27','Dic 27','Feb 28','Abr 28','May 28'],datasets:[{label:'Proyección acumulada',data:prog,borderColor:'#f59e0b',fill:false,tension:0.3},{label:'Ahorro real',data:[30600,null,null,null,null,null,null,null,null,null],borderColor:'#16a34a',fill:false,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){return ' '+c.dataset.label+': $'+(c.parsed.y||0).toLocaleString('es-CO');}}}},scales:{y:{ticks:{callback:function(v){return '$'+(v/1000000).toFixed(1)+'M';}}}}}});
 pintar();
 updateLinea();
+updateMedidor();
 </script>
 </body>
 </html>
