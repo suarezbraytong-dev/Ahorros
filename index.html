@@ -1,249 +1,149 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Control Ahorro - Derecho Andalucía</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control Ahorro - Derecho Andalucía 2028</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui,Arial,sans-serif}
-body{margin:0;background:#0f172a;color:white}
-header{padding:22px 16px 10px;text-align:center}
-header h1{margin:0;font-size:26px}
-header p{color:#cbd5e1}
-.tabs{display:flex;gap:6px;max-width:980px;margin:14px auto 0;padding:0 12px;overflow-x:auto}
-.tabs button{white-space:nowrap;border:0;padding:10px 14px;border-radius:999px;cursor:pointer;background:#1e293b;color:#cbd5e1;font-weight:700}
-.tabs button.active{background:#f59e0b;color:#111}
-main{max-width:980px;margin:0 auto;padding:12px}
-.card{background:white;color:#0f172a;border-radius:20px;padding:18px;margin-bottom:14px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:650px){.grid2{grid-template-columns:1fr}}
-.big{font-size:36px;font-weight:800;margin:4px 0}
-.small{color:#64748b;font-size:13px}
-.bar{height:16px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:10px 0}
-.fill{height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);width:0%}
-.fill-green{height:100%;background:#16a34a;width:0%}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:9px 6px;border-bottom:1px solid #f1f5f9;text-align:left}
-input,select{padding:11px;border:2px solid #e2e8f0;border-radius:10px;font-size:14px;width:100%}
-button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
-.btn{background:#16a34a;color:white}
-.row{display:flex;gap:8px}
-.badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
-.ok{background:#dcfce7;color:#166534}
-.pend{background:#fef9c3;color:#854d0e}
-.proc{background:#dbeafe;color:#1e40af}
-.hidden{display:none}
-.kpi{background:#f8fafc;border-radius:14px;padding:12px}
-.kpi b{font-size:18px;display:block}
-canvas{max-height:300px;width:100%}
-.mini{font-size:12px;padding:6px 8px}
-.yellow{background:#fff2cc}
-.llenado-row{padding:10px 0;border-bottom:1px solid #f1f5f9}
-.llenado-row:last-child{border:0}
-</style>
-</head>
-<body>
-<header><h1>CONTROL DE AHORRO - GRADO EN DERECHO ANDALUCÍA (2028)</h1><p>Andalucía</p></header>
-<div class="tabs">
-<button class="active" onclick="tab('resumen',this)">1. Resumen y Metas</button>
-<button onclick="tab('quincenal',this)">2. Control Quincenal</button>
-<button onclick="tab('checklist',this)">3. Checklist Trámites</button>
-<button onclick="tab('hormiga',this)">4. Ahorro Hormiga 🐜</button>
-<button onclick="tab('gastos',this)">5. Control Gastos</button>
-</div>
-<main>
-<div id="resumen">
-<div class="card"><b>TABLERO DE PROGRESO REAL</b>
-<div class="small">Total ahorrado real a la fecha ($ COP)</div><div class="big" id="totalCOP">$30.600</div>
-<div class="small" id="totalEUR">€8,12 • Meta: $40.915.404</div>
-<div class="bar"><div class="fill" id="fill"></div></div><div class="small" id="pct"></div>
-<div class="grid2" style="margin-top:12px">
-<div class="kpi"><span class="small">Meta total integral (EUR)</span><b>10.852 €</b></div>
-<div class="kpi"><span class="small">Meta total integral ($ COP)</span><b id="metaCOP">$40.915.404</b></div>
-<div class="kpi"><span class="small">Ahorrado en quincenas y primas</span><b id="totQ">$0</b></div>
-<div class="kpi"><span class="small">Ahorrado Hormiga</span><b id="totH">$30.600</b></div>
-<div class="kpi yellow"><span class="small">Ahorro fijo por quincena</span><b id="ahorroQAj">$1.010.689</b><span class="small" id="ahorroQNota"></span></div>
-<div class="kpi"><span class="small">Ingreso quincenal</span><b id="ingQ">$1.500.000</b></div>
-<div class="kpi"><span class="small">Dinero libre por quincena = Ingreso - Ahorro</span><b id="libreQ">$489.311</b></div>
-<div class="kpi"><span class="small">Saldo pendiente</span><b id="saldoP">$40.884.804</b></div>
-<div class="kpi"><span class="small">% Avance = Total / Meta</span><b id="pctAv">0,07%</b></div>
-<div class="kpi"><span class="small">Rendimientos acumulados</span><b id="rendTot">$0</b></div>
-</div></div>
+*{box-sizing:border-box}body{font-family:system-ui,Arial;margin:0;background:#f2f6fb;color:#111}
+header{background:#1F4E78;color:#fff;padding:16px 14px;text-align:center}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
+.tabs{display:flex;gap:6px;padding:10px;overflow-x:auto;background:#fff;position:sticky;top:0;z-index:5}
+.tabs button{border:1px solid #1F4E78;background:#fff;color:#1F4E78;padding:9px 12px;border-radius:20px;white-space:nowrap;cursor:pointer;font-weight:700}
+.tabs button.on{background:#1F4E78;color:#fff}
+main{padding:12px;max-width:1150px;margin:auto}.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 6px #0001}
+h2{color:#1F4E78;font-size:16px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:#1F4E78;color:#fff;padding:8px;text-align:left}td{padding:7px;border-bottom:1px solid #eee}
+input,select{width:100%;padding:8px;border:1px solid #bcd;border-radius:8px}input.edit{background:#E8F4FD;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+.kpi{background:#E8F4FD;border-radius:10px;padding:10px;text-align:center}.kpi b{font-size:18px;display:block;color:#1F4E78}
+.bar{height:28px;background:#e5e5e5;border-radius:20px;overflow:hidden;position:relative}.bar i{display:block;height:100%;background:#1F4E78;transition:width .4s}.bar span{position:absolute;left:0;right:0;top:0;line-height:28px;text-align:center;font-weight:800;color:#1F4E78;font-size:13px}
+.mini{height:18px;background:#e5e5e5;border-radius:20px;overflow:hidden;position:relative}.mini i{display:block;height:100%;transition:width .4s}.mini span{position:absolute;left:0;right:0;top:0;line-height:18px;text-align:center;font-size:11px;font-weight:700}
+.badge{padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}.ok{background:#d4edda}.pend{background:#fff3cd}.prog{background:#cce5ff}
+small{color:#555}.hidden{display:none}.sub{color:#666;padding-left:14px}.bola-row{display:grid;grid-template-columns:170px 1fr 150px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:13px}@media(max-width:650px){.bola-row{grid-template-columns:1fr}}
+.count{border:2px solid #1F4E78;text-align:center}.count h1{font-size:42px;color:#1F4E78;margin:4px}.hito{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #eee;font-size:13px}.hito b{color:#1F4E78}.hito.cita{background:#FFE0E0}.hito.cita b{color:#C00}
+</style></head><body>
+<header><h1>CONTROL DE AHORRO - DERECHO ANDALUCÍA 2028</h1><p></p></header>
+<div class="tabs" id="tabs"></div><main>
+<section id="tab-Resumen">
+<!-- CUENTA REGRESIVA NUEVA v4 -->
+<div class="card count"><h2>⏳ CUENTA REGRESIVA - CITA BLS 25 MAYO 2028</h2>
+<h1 id="diasFaltan">...</h1><p id="diasDetalle"></p>
+<p><b>Tu ritmo hoy:</b> <span id="ritmoDia"></span> por día para llegar • <span id="ritmoQuincena"></span> por quincena que queda</p>
+<p><small>Esta cuenta baja sola cada día que abres el HTML. No tienes que tocar nada.</small></p>
+<div id="hitosCuenta"></div></div>
 
-<!-- NUEVO: LLENADO POR PRECIO MENOR -->
-<div class="card"><b>Cómo se va llenando tu plata - Del más barato al más caro</b>
-<p class="small">Cada peso que ingresas en Hormiga o Quincena llena primero el trámite más barato. Cuando uno se llena al 100%, pasa al siguiente. Así siempre ves cuál ya puedes pagar.</p>
-<div id="llenadoLista"></div>
-<p class="small" id="llenadoResumen" style="font-weight:700;text-align:center"></p>
-</div>
+<!-- BARRA -->
+<div class="card"><h2>📊 COMO VAS - BARRA GRÁFICA</h2>
+<p><b id="barraTitulo"></b></p><div class="bar"><i id="barTotal"></i><span id="barTotalTxt"></span></div>
+<p><small></small></p>
+<div class="grid" id="kpis"></div></div>
 
-<div class="card"><b>📊 Tu Medidor de Avance - Meta 10.852 €</b><div style="height:240px"><canvas id="chartDona"></canvas></div><p class="small" id="textoMedidor" style="text-align:center;font-weight:700">Llevas $30.600 de $40.915.404 • 0,07%</p></div>
-<div class="card"><b>📊 Presupuesto Integral - Cómo se reparte</b><p class="small" id="listaPresupuesto"></p></div>
-<div class="card"><b>📈 Tu camino al ahorro - Proyección vs Real</b><p class="small">Línea naranja = lo que deberías llevar. Línea verde = lo que llevas de verdad. La verde sube sola cuando registras quincena u Hormiga.</p><div style="height:280px"><canvas id="chartLinea"></canvas></div></div>
-<div class="card"><b>DESGLOSE PRESUPUESTO INTEGRAL PRIMER AÑO (SIN APOSTILLAS)</b>
-<table><tr><th>Concepto</th><th>EUR</th><th>COP</th><th>Momento</th></tr>
-<tr><td>1. Fondo solvencia (12 meses x 600 €)</td><td>7.200 €</td><td id="c15"></td><td>Intacto desde Nov 2027</td></tr>
-<tr><td>2. Matrícula universitaria (1.er año Derecho)</td><td>900 €</td><td id="c16"></td><td>Abril – Mayo 2028</td></tr>
-<tr><td>3. Seguro médico privado español anual</td><td>550 €</td><td id="c17"></td><td>Mayo 2028 (antes de visa)</td></tr>
-<tr><td>4. Tiquetes aéreos internacionales (Ida y regreso)</td><td>1.100 €</td><td id="c18"></td><td>Mayo – Julio 2028</td></tr>
-<tr><td><b>5. Trámites</b></td><td><b>302 €</b></td><td id="c19"></td><td>Ene – Jun 2028</td></tr>
-<tr><td>&nbsp;&nbsp;&nbsp;5.1 Tasa UNEDasiss (sin PCE)</td><td>122 €</td><td id="c20"></td><td>Febrero 2028</td></tr>
-<tr><td>&nbsp;&nbsp;&nbsp;5.2 Tasa visado + BLS Bogotá</td><td>95 €</td><td id="c21"></td><td>Mayo – Junio 2028</td></tr>
-<tr><td>&nbsp;&nbsp;&nbsp;5.3 Cert. médico RSI 2005 y copias</td><td>85 €</td><td id="c22"></td><td>Mayo 2028</td></tr>
-<tr><td>6. Instalación (Fianza + tasa TIE)</td><td>800 €</td><td id="c23"></td><td>Agosto – Septiembre 2028</td></tr>
-<tr><td><b>TOTAL</b></td><td><b>10.852 €</b></td><td id="c24"></td><td>Meta a Mayo 2028</td></tr></table>
-<p class="small">Nota: Apostilla 35 € ($131.961)</p></div>
-</div>
-<div id="quincenal" class="hidden"><div class="card"><b>REGISTRO QUINCENAL (DÍAS 15 Y 30 · DIC 2026 – MAY 2028)</b><p class="small"></p>
-<div class="row"><input id="aporteQ" type="number" placeholder="Aporte Real Quincena ($)"><input id="primaQ" type="number" placeholder="Prima Real ($) - 0 si no hay"></div>
-<div class="row" style="margin-top:8px"><button class="btn" onclick="addQuincena()">+ Registrar Quincena</button><button onclick="editQuincenaSel()">✏️ Editar última</button></div>
-<table><tr><th>#</th><th>Fecha</th><th>Mes</th><th>Ahorro Prog.</th><th>Prima Prog.</th><th>Aporte Real</th><th>Prima Real</th><th>Acumulado</th><th>Acum EUR</th><th>Rend.</th><th>Pend.</th><th>Estado</th></tr><tbody id="tablaQ"></tbody></table>
-<p class="small" id="totQ2"></p></div></div>
-<div id="checklist" class="hidden"><div class="card"><b>CHECKLIST DE HITOS - Pendiente / En proceso / Listo</b><p class="small">Toca el botón para cambiar: Pendiente → En proceso → Listo</p><table><tr><th>Fecha</th><th>Categoría</th><th>Tarea</th><th>Estado</th></tr><tbody id="tablaCheck"></tbody></table></div></div>
-<div id="hormiga" class="hidden"><div class="card"><b>🐜 ALCANCÍA DIGITAL - AHORRO DE A POQUITO</b><div class="small">Acumulado Hormiga</div><div class="big" id="hormigaTotal">$30.600</div><p class="small">Al ingresar aquí, tu cuota por quincena baja automáticamente y se llena el trámite más barato.</p>
-<div class="row"><input id="conceptoH" placeholder="Concepto Ej: Vueltos"><input id="montoH" type="number" placeholder="Monto ($)"></div><div class="row" style="margin-top:8px"><select id="medioH"><option>Cajita "España 2028"</option><option>Nequi</option><option>Daviplata</option><option>Efectivo</option></select><button class="btn" onclick="addHormiga()">+ Ahorrar</button></div>
-<table style="margin-top:12px"><tr><th>#</th><th>Fecha</th><th>Concepto</th><th>Medio</th><th>Monto</th><th>Acumulado</th><th>EUR</th><th>Acción</th></tr><tbody id="tablaH"></tbody></table></div></div>
-<div id="gastos" class="hidden"><div class="card"><b>CONTROL INDIVIDUAL DE TRÁMITES</b><p class="small" id="resGastos"></p>
-<p class="small" style="color:#16a34a;font-weight:700">✅ Ahora el llenado es automático: tu ahorro total se reparte del trámite más barato al más caro. La columna "Cubierto con tu ahorro" sube sola cuando metes plata.</p>
-<table><tr><th>#</th><th>Trámite</th><th>Fecha</th><th>EUR</th><th>COP</th><th>Notas</th><th>¿Ya lo tengo?</th><th>Cubierto con tu ahorro</th></tr><tbody id="tablaG"></tbody></table></div></div>
+<div class="card"><h2>📊 BOLA DE NIEVE - Barra por rubro</h2><p><small></small></p><div id="bolaBarras"></div></div>
+
+<div class="card"><h2>PARÁMETROS - Edita en azul</h2><div class="grid">
+<label>Salario mensual neto ($ COP)<input class="edit" id="salario" type="number" value="3000000"></label>
+<label>Valor cada prima legal ($ COP)<input class="edit" id="prima" type="number" value="1500000"></label>
+<label>Tasa cambio ($ / EUR)<input class="edit" id="tasa" type="number" value="3770.31" step="0.01"></label>
+<label>Tasa E.A. - ej 0.1 = 10%<input class="edit" id="tea" type="number" value="0.1" step="0.01"></label>
+</div><p><small><b></b><span id="primasProgTxt"></span></small></p></div>
+<div class="card"><h2>DESGLOSE PRESUPUESTO</h2><div style="overflow-x:auto"><table id="presupuesto"></table></div><p><small></small></p></div>
+</section>
+
+<section id="tab-ViajeBogota" class="hidden"><div class="card"><h2>VIAJE BOGOTÁ - BLS</h2><div class="grid">
+<label>Origen<input class="edit" value="Cali (CLO)"></label><label>Salida<input class="edit" type="date" value="2028-05-24"></label>
+<label>Destino<input class="edit" value="Bogotá D.C. (BLS)"></label><label>Cita BLS<input class="edit" type="date" value="2028-05-25"></label>
+<label>Observación<input class="edit" value="Llegar 15 min antes • Carpeta ordenada"></label><label>Regreso<input class="edit" type="date" value="2028-05-26"></label></div>
+<p><b id="avanceCarpeta"></b> • <span id="avanceCarpetaPct"></span></p></div>
+<div class="card"><h2>13 DOCUMENTOS</h2><div style="overflow-x:auto"><table id="docs"></table></div></div></section>
+<section id="tab-Hitos" class="hidden"><div class="card"><h2>HITOS</h2><p><b id="hitosTxt"></b></p><div style="overflow-x:auto"><table id="hitos"></table></div></div></section>
+<section id="tab-Quincenas" class="hidden"><div class="card"><h2>QUINCENAS</h2><p><small></small></p><div style="overflow-x:auto"><table id="quincenas"></table></div><p id="totQuincenas"></p></div></section>
+<section id="tab-Hormiga" class="hidden"><div class="card"><h2>HORMIGA - 100 filas</h2><p>Total Hormiga<b id="hormigaTotal"></b></p><div style="overflow-x:auto"><table id="hormiga"></table></div><button onclick="addHormiga()">+ Agregar fila</button></div></section>
+<section id="tab-BolaDeNieve" class="hidden"><div class="card"><h2>BOLA DE NIEVE - Tabla</h2><div id="bolaKpis"></div><div style="overflow-x:auto"><table id="bola"></table></div></div></section>
 </main>
 <script>
-var chartDona = null;
-var chartLinea = null;
-function tab(id,btn){document.querySelectorAll('main > div').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
-let P={salario:3000000,prima:1500000,tasa:3770.31,ea:0.10};
-let saved=JSON.parse(localStorage.getItem('andalucia_v6')||'null');
-let state=saved&&saved.state?saved.state:{"hormiga":[{"fecha":"05/12/2026","concepto":"Ahorro Hormiga","medio":'Cajita "España 2028"',"monto":30600}],"quincenas":[],"check":["Listo","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente"],"gastos":["Listo","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente","Pendiente"]};
-if(state.quincenas.length&&typeof state.quincenas[0]==='number')state.quincenas=state.quincenas.map(n=>({aporte:n,prima:0}));
-if(typeof state.check[0]==='boolean')state.check=state.check.map(b=>b?"Listo":"Pendiente");
-if(typeof state.gastos[0]==='boolean')state.gastos=state.gastos.map(b=>b?"Listo":"Pendiente");
-let fechas=["15 Dic 2026","30 Dic 2026","15 Ene 2027","30 Ene 2027","15 Feb 2027","30 Feb 2027","15 Mar 2027","30 Mar 2027","15 Abr 2027","30 Abr 2027","15 May 2027","30 May 2027","15 Jun 2027","30 Jun 2027","15 Jul 2027","30 Jul 2027","15 Ago 2027","30 Ago 2027","15 Sep 2027","30 Sep 2027","15 Oct 2027","30 Oct 2027","15 Nov 2027","30 Nov 2027","15 Dic 2027","30 Dic 2027","15 Ene 2028","30 Ene 2028","15 Feb 2028","30 Feb 2028","15 Mar 2028","30 Mar 2028","15 Abr 2028","30 Abr 2028","15 May 2028","30 May 2028"];
-let meses=["Dic 2026","Dic 2026","Ene 2027","Ene 2027","Feb 2027","Feb 2027","Mar 2027","Mar 2027","Abr 2027","Abr 2027","May 2027","May 2027","Jun 2027","Jun 2027","Jul 2027","Jul 2027","Ago 2027","Ago 2027","Sep 2027","Sep 2027","Oct 2027","Oct 2027","Nov 2027","Nov 2027","Dic 2027","Dic 2027","Ene 2028","Ene 2028","Feb 2028","Feb 2028","Mar 2028","Mar 2028","Abr 2028","Abr 2028","May 2028","May 2028"];
-let primasProg=[0,1500000,0,0,0,0,0,0,0,0,0,0,0,1500000,0,0,0,0,0,0,0,0,0,0,0,1500000,0,0,0,0,0,0,0,0,0,0];
-let checks=[["Dic 2026","Finanzas","Abrir cuenta de alto rendimiento en Colombia y activar ahorro quincenal"],["Ene 2027","Académico","Descargar certificado Saber 11 (200 pts) con firma digital ICFES y verificar diploma/acta"],["Jun 2027","Finanzas","Depositar prima de junio ($1,5M) y ejecutar Bloque 1 de compra de divisas (~$15M)"],["Oct – Nov 2027","Académico","Apostillar en línea (Cancillería) diploma, acta de grado, notas 10°/11° y Saber 11"],["Nov 2027","Finanzas","HITO CLAVE: Alcanzar los 7.200 € de solvencia en cuenta antes de ventana consular"],["Dic 2027","Finanzas","Depositar prima de diciembre ($1,5M) y mantener extractos bancarios estables (6 meses)"],["Ene – Feb 2028","Académico","Solicitar acreditación digital en UNEDasiss (equivalencia 5,000 sobre 10, sin PCE)"],["Mar 2028","Universidad","Preinscripción Fase Extranjeros Distrito Único Andaluz (1.ª opción: Grado en Derecho)"],["Abr – May 2028","Universidad","Pagar prematrícula/matrícula 1.er año Derecho (~900 €) y descargar carta de admisión"],["May – Jun 2028","Visa Bogotá","Contratar seguro médico español sin copagos, certificado médico RSI 2005 y cita BLS Bogotá"],["Sep 2028","Andalucía","Viajar a Andalucía, empadronarse en Ayuntamiento y solicitar cita TIE en primeros 30 días"]];
-let gastos=[["Certificado Saber 11 (ICFES) + Diploma y Acta","Ene 2027",0,"Descarga digital gratuita (mín. 200 pts)"],["Apostilla en línea Cancillería (4 documentos)","Oct – Nov 2027",35,"Estimado ~31.000 COP c/u (no incluido en meta base)"],["Fondo de Solvencia Económica (12 meses IPREM)","Nov 2027",7200,"Intacto en cuenta (600 €/mes × 12 meses)"],["Acreditación digital UNEDasiss (sin PCE)","Ene – Feb 2028",122,"Equivalencia bachillerato colombiano (5,000/10)"],["Preinscripción Distrito Único Andaluz","Mar 2028",0,"Trámite gratuito en línea (1.ª opción Derecho)"],["Matrícula 1.er año Grado en Derecho (60 ECTS)","Abr – May 2028",900,"Pago directo a universidad tras carta de admisión"],["Seguro médico privado español anual","May 2028",550,"Sin copagos, sin carencias y con repatriación"],["Certificado médico oficial (RSI 2005) y copias","May 2028",85,"Médico autorizado + apostilla/legalización"],["Tasa visado nacional estudiante + BLS Bogotá","May – Jun 2028",95,"Pago en efectivo en COP el día de la cita"],["Tiquetes aéreos internacionales (Ida y regreso)","May – Jul 2028",1100,"Ruta Cali/Bogotá – España (con flexibilidades)"],["Instalación inicial en Andalucía (Fianza piso)","Ago – Sep 2028",780,"Mes de fianza + primer mes de habitación/residencia"],["Empadronamiento y Tasa TIE (Modelo 790-012)","Sep 2028",20,"Cita huella policía dentro de primeros 30 días"]];
-
-function fmt(n){return '$'+Math.round(n).toLocaleString('es-CO')}
-function fmtPct(n){return (n*100).toFixed(2).replace('.',',')+'%'}
-function save(){localStorage.setItem('andalucia_v6',JSON.stringify({P,state}));pintar();}
-
-// NUEVO: Reparto del ahorro del más barato al más caro
-function calcLlenado(totalDisponible){
-  let resto = totalDisponible;
-  let orden = gastos.map((g,i)=>({idx:i,eur:g[2],cop:g[2]*P.tasa})).sort((a,b)=>a.cop-b.cop);
-  let cubierto = {};
-  orden.forEach(o=>{
-    if(o.cop===0){ cubierto[o.idx]=0; return; }
-    let toma = Math.min(o.cop, resto);
-    cubierto[o.idx]=toma;
-    resto -= toma;
-  });
-  return {cubierto, orden, resto};
+const $=id=>document.getElementById(id);
+const fmt=n=>"$ "+Math.round(n).toLocaleString('es-CO');
+const fmtEUR=n=>n.toLocaleString('es-CO',{maximumFractionDigits:0})+" €";
+const tabs=["Resumen","ViajeBogota","Hitos","Quincenas","Hormiga","BolaDeNieve"];
+tabs.forEach(t=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{tabs.forEach(x=>$('tab-'+x).classList.add('hidden'));document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));$('tab-'+t).classList.remove('hidden');b.classList.add('on')};if(t=='Resumen')b.classList.add('on');$('tabs').appendChild(b)});
+const presMain=[["1. Fondo solvencia (12 meses x 600 €)",7200,"Intacto desde Nov 2027","Requisito IPREM"],["2. Matrícula 1er año Derecho",900,"Abr-May 2028","60 créditos ECTS"],["3. Seguro médico privado anual",550,"Mayo 2028","Sin copagos"],["4. Tiquetes aéreos (Ida y regreso)",1100,"May-Jul 2028","Colombia-España"],["5. Trámites (Subtotal = SUM 5.1:5.4)",337,"Oct 2027-Jun 2028","Suma sub-rubros"],["6. Instalación (Fianza + TIE)",800,"Ago-Sep 2028","Fianza + TIE"]];
+const presSub=[["5.1 Apostilla (4 docs)",35,"Oct-Nov 2027","Diploma, acta, notas, Saber 11"],["5.2 UNEDasiss",122,"Feb 2028","Homologación"],["5.3 Visado + BLS",95,"May-Jun 2028","Pago Bogotá"],["5.4 Certificado médico RSI 2005",85,"Mayo 2028","Médico autorizado"]];
+const docsList=[[1,"Impreso Solicitud Visado Nacional","Original + 1 copia","No","Diligenciado y firmado"],["2","Fotografía carné","1 foto pegada","No","Fondo blanco"],["3","Pasaporte vigente","Original + copia pág. datos","No","1 año vigencia"],["4","Cédula","Original + copia ambas caras","No","Residencia Bogotá"],["5","Confirmación Cita BLS","Impreso 1 copia","No","Web BLS"],["6","Carta Admisión Andalucía","Original + copia","No","Derecho, presencial"],["7","Pago Matrícula","Impreso + copia","No","60 créditos ~900 €"],["8","Cuestionario Estudios","Original firmado + copia","No","Alojamiento Andalucía"],["9","Solvencia 100% IPREM","Originales + copias","No","Extractos 6 meses ≥7.200 €"],["10","Seguro Médico Español","Certificado + copia","No","Sin copagos"],["11","Antecedentes Penales","Original apostillado + copia","Sí","Vigencia 3 meses"],["12","Certificado Médico RSI 2005","Original + copia","No","Médico autorizado"],["13","Pago BLS","Pago presencial","No","Exento tasa consular"]];
+const hitosData=[["Dic 2026","Finanzas","Abrir cuenta alto rendimiento y ahorro quincenal","Cajita España 2028","Listo"],["Ene 2027","Académico","Descargar Saber 11 y verificar diploma/acta","Validar nombres","Pendiente"],["Jun 2027","Finanzas","Prima junio $1,5M + Bloque 1 divisas ~$15M","Tasa favorable","Pendiente"],["Oct-Nov 2027","Académico","Apostillar diploma, acta, notas y Saber 11","4 docs (35 €)","Pendiente"],["Nov 2027","Finanzas","HITO: 7.200 € solvencia","IPREM 12 meses","Pendiente"],["Dic 2027","Finanzas","Prima diciembre + extractos estables 6 meses","Sin atípicos","Pendiente"],["Ene-Feb 2028","Académico","UNEDasiss (5,000/10, sin PCE)","122 €","Pendiente"],["Mar 2028","Universidad","Preinscripción Distrito Único (Derecho)","Gratis","Pendiente"],["Abr-May 2028","Universidad","Matrícula ~900 € + carta admisión","Para visa","Pendiente"],["May-Jun 2028","Visa Bogotá","Cita BLS, seguro, RSI","Ver ViajeBogota","Pendiente"],["Jun-Ago 2028","Finanzas / Viaje","Ahorro refuerzo + tiquetes","Colchón","Pendiente"],["Sep 2028","Andalucía","Viajar, empadronarse, TIE 30 días","790-012 + fianza","Pendiente"]];
+const bolaData=[["Certificado Saber 11 + Diploma y Acta","Ene 2027",0],["Preinscripción Distrito Único","Mar 2028",0],["Empadronamiento y Tasa TIE (790-012)","Sep 2028",20],["Apostilla (4 docs)","Oct-Nov 2027",35],["Certificado médico RSI 2005","May 2028",85],["Tasa visado + BLS","May-Jun 2028",95],["UNEDasiss","Ene-Feb 2028",122],["Seguro médico anual","May 2028",550],["Instalación (Fianza piso)","Ago-Sep 2028",780],["Matrícula 1er año Derecho","Abr-May 2028",900],["Tiquetes aéreos","May-Jul 2028",1100],["Fondo Solvencia IPREM","Nov 2027",7200]];
+const qFechas=["15 Dic 2026","30 Dic 2026","15 Ene 2027","30 Ene 2027","15 Feb 2027","30 Feb 2027","15 Mar 2027","30 Mar 2027","15 Abr 2027","30 Abr 2027","15 May 2027","30 May 2027","15 Jun 2027","30 Jun 2027","15 Jul 2027","30 Jul 2027","15 Ago 2027","30 Ago 2027","15 Sep 2027","30 Sep 2027","15 Oct 2027","30 Oct 2027","15 Nov 2027","30 Nov 2027","15 Dic 2027","30 Dic 2027","15 Ene 2028","30 Ene 2028","15 Feb 2028","30 Feb 2028","15 Mar 2028","30 Mar 2028","15 Abr 2028","30 Abr 2028","15 May 2028","30 May 2028","15 Jun 2028","30 Jun 2028","15 Jul 2028","30 Jul 2028","15 Ago 2028","30 Ago 2028"];
+const esPrima=f=>f.startsWith("30 Dic")||f.startsWith("30 Jun");
+let quincenas=qFechas.map(f=>({f,aporte:0,prima:0}));
+let hormiga=[{fecha:"2026-12-05",concepto:"Ahorro Hormiga",medio:'Cajita "España 2028"',monto:30600}];
+for(let i=1;i<100;i++) hormiga.push({fecha:"",concepto:"",medio:"",monto:0});
+let docsState=docsList.map(()=> "Pendiente");
+let hitosState=hitosData.map(r=>r[4]);
+// CUENTA REGRESIVA - se calcula con fecha de hoy del celular
+function diasHasta(fechaStr){let hoy=new Date(); hoy.setHours(0,0,0,0); let f=new Date(fechaStr); return Math.max(0,Math.ceil((f-hoy)/(1000*60*60*24)));}
+function renderCuenta(faltaCOP){
+  let dias=diasHasta('2028-05-25');
+  $('diasFaltan').textContent=dias+' DÍAS';
+  $('diasDetalle').textContent=Math.floor(dias/7)+' semanas • '+(dias/30.44).toFixed(1)+' meses • 36 quincenas hasta la cita';
+  $('ritmoDia').textContent=dias>0?fmt(faltaCOP/dias):fmt(0);
+  // Quincenas que quedan: 36 - quincenas ya pasadas (aprox por fecha)
+  let quincenasRestantes=36 - quincenas.filter(q=>q.aporte>0).length;
+  $('ritmoQuincena').textContent=fmt(faltaCOP/Math.max(1,quincenasRestantes));
+  let hitosC=[["Apostilla 4 docs","2027-10-15"],["Solvencia 7.200 €","2027-11-30"],["UNEDasiss","2028-02-15"],["Matrícula + Carta","2028-04-15"],["CITA BLS BOGOTÁ","2028-05-25"],["VIAJE A MÁLAGA","2028-09-01"]];
+  let h="";
+  hitosC.forEach(hc=>{let d=diasHasta(hc[1]); let esCita=hc[0].includes("BLS"); h+=`<div class="hito ${esCita?"cita":""}"><span><b>${hc[0]}</b> - ${hc[1]}</span><span><b>${d} días</b></span></div>`});
+  $('hitosCuenta').innerHTML=h;
 }
-
 function calc(){
-let totalH=state.hormiga.reduce((a,b)=>a+b.monto,0);
-let totalQ=state.quincenas.reduce((a,b)=>a+(b.aporte||0)+(b.prima||0),0);
-let total=totalH+totalQ;
-let completados=fechas.filter((_,i)=>{let q=state.quincenas[i];return q&&((q.aporte||0)+(q.prima||0)>0)}).length;
-let pendientes=36-completados;
-let META=10852*P.tasa;
-let qAj=Math.max(0,Math.round((META-3*P.prima-total)/Math.max(1,pendientes)));
-let ingQ=P.salario/2,libre=ingQ-qAj;
-let rendArr=[],acum=0,prevJ=0,rate=Math.pow(1+P.ea,1/24)-1;
-fechas.forEach((f,i)=>{let q=state.quincenas[i]||{aporte:0,prima:0};acum+=(q.aporte||0)+(q.prima||0);let r=Math.round((acum+prevJ+totalH)*rate);rendArr.push(r);prevJ=r;});
-let rendTot=rendArr.reduce((a,b)=>a+b,0);
-return {totalH,totalQ,total,pendientes,completados,META,qAj,ingQ,libre,rendArr,rendTot};
+ const salario=+ $('salario').value||0, prima=+ $('prima').value||0, tasa=+ $('tasa').value||3770.31, tea=+ $('tea').value||0;
+ const totalEUR=7200+900+550+1100+337+800;
+ const metaCOP=totalEUR*tasa;
+ const hormigaTotal=hormiga.reduce((a,b)=>a+(+b.monto||0),0);
+ const primasProg36=quincenas.slice(0,36).filter(q=>esPrima(q.f)).length*prima;
+ $('primasProgTxt').textContent=fmt(primasProg36)+" (3 primas)";
+ const cuota=Math.max(0,(metaCOP - primasProg36 - hormigaTotal)/36);
+ const libre=salario/2 - cuota;
+ const qTotal=quincenas.reduce((a,b)=>a+b.aporte+b.prima,0);
+ const totalAhorrado=qTotal+hormigaTotal;
+ const falta=Math.max(0,metaCOP-totalAhorrado);
+ const avance=metaCOP?totalAhorrado/metaCOP:0;
+ renderCuenta(falta);
+ $('barraTitulo').textContent=`Meta: ${fmt(metaCOP)}  •  Llevas: ${fmt(totalAhorrado)}  •  Falta: ${fmt(falta)}`;
+ $('barTotal').style.width=Math.max(avance*100, avance>0?1:0)+'%';
+ $('barTotalTxt').textContent=`${(avance*100).toFixed(2)}%  -  ${fmt(totalAhorrado)}`;
+ $('kpis').innerHTML=`<div class="kpi">Meta EUR<b>${fmtEUR(totalEUR)}</b></div><div class="kpi">Meta COP<b>${fmt(metaCOP)}</b></div><div class="kpi">Total ahorrado COP<b>${fmt(totalAhorrado)}</b></div><div class="kpi">Total ahorrado EUR<b>${fmtEUR(totalAhorrado/tasa)}</b></div><div class="kpi">Ahorro fijo<b>${fmt(cuota)}</b></div><div class="kpi">Dinero libre<b>${fmt(libre)}</b></div><div class="kpi">Ahorrado Quincenas<b>${fmt(qTotal)}</b></div><div class="kpi">Hormiga<b>${fmt(hormigaTotal)}</b></div><div class="kpi">Saldo pendiente<b>${fmt(falta)}</b></div><div class="kpi">Avance<b>${(avance*100).toFixed(2)}%</b></div>`;
+ let metaAc=0, barrasHTML="", cubTotal=0;
+ bolaData.forEach(b=>{let costo=b[2]*tasa; metaAc+=costo; let cov=Math.min(costo,Math.max(0,totalAhorrado-(metaAc-costo))); let av=costo==0?100:cov/costo*100; cubTotal+=cov;
+ let color=costo==0||av>=100?"#28A745":av>0?"#1F4E78":"#e5e5e5";
+ let txt=costo==0?"GRATIS - Cubierto":`${av.toFixed(1)}% - ${fmt(cov)} / ${fmt(costo)}`;
+ barrasHTML+=`<div class="bola-row"><div><b>${b[0]}</b><br><small>${b[1]} - ${b[2]} €</small></div><div class="mini"><i style="width:${av}%;background:${color}"></i><span>${txt}</span></div><div style="text-align:right"><b>${av>=100||costo==0?"✔ Listo":av>0?"⏳ En progreso":"Pendiente"}</b></div></div>`});
+ $('bolaBarras').innerHTML=barrasHTML;
+ let h=`<tr><th>Concepto</th><th>EUR</th><th>COP</th><th>Momento</th><th>Nota</th></tr>`;
+ presMain.forEach(r=>{h+=`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${fmt(r[1]*tasa)}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`; if(r[0].startsWith("5.")){presSub.forEach(s=>{h+=`<tr><td class="sub">${s[0]}</td><td>${s[1]}</td><td>${fmt(s[1]*tasa)}</td><td>${s[2]}</td><td>${s[3]}</td></tr>`})}});
+ h+=`<tr><td><b>TOTAL B25</b></td><td><b>${totalEUR}</b></td><td><b>${fmt(metaCOP)}</b></td><td><b>Meta Mayo 2028</b></td><td><b>36 quincenas</b></td></tr>`;
+ $('presupuesto').innerHTML=h;
+ let listo=docsState.filter(x=>x=="Listo").length;
+ $('avanceCarpeta').textContent=`${listo} de ${docsState.length} documentos listos`; $('avanceCarpetaPct').textContent=(listo/docsState.length*100).toFixed(0)+"%";
+ let dh=`<tr><th>#</th><th>Documento</th><th>Formato</th><th>Apostilla?</th><th>Obs.</th><th>Estado</th></tr>`;
+ docsList.forEach((d,i)=>{dh+=`<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td><td>${d[4]}</td><td><select onchange="docsState[${i}]=this.value;calc()"><option ${docsState[i]=="Pendiente"?"selected":""}>Pendiente</option><option ${docsState[i]=="En progreso"?"selected":""}>En progreso</option><option ${docsState[i]=="Listo"?"selected":""}>Listo</option></select></td></tr>`});
+ $('docs').innerHTML=dh;
+ let hl=hitosState.filter(x=>x=="Listo").length;
+ $('hitosTxt').textContent=`${hl} de ${hitosState.length} hitos - ${(hl/hitosState.length*100).toFixed(0)}%`;
+ let hh=`<tr><th>Fecha</th><th>Categoría</th><th>Tarea</th><th>Notas</th><th>Estado</th></tr>`;
+ hitosData.forEach((r,i)=>{hh+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><select onchange="hitosState[${i}]=this.value;calc()"><option ${hitosState[i]=="Pendiente"?"selected":""}>Pendiente</option><option ${hitosState[i]=="En progreso"?"selected":""}>En progreso</option><option ${hitosState[i]=="Listo"?"selected":""}>Listo</option></select></td></tr>`});
+ $('hitos').innerHTML=hh;
+ let acum=0, sumD=0, sumE=0, sumJ=0, qh=`<tr><th>#</th><th>Fecha</th><th>Ahorro Prog D</th><th>Prima Prog E</th><th>Aporte Real F</th><th>Prima Real G</th><th>Acumulado H</th><th>Acum EUR I</th><th>Rend. J</th><th>Estado L</th></tr>`;
+ quincenas.forEach((q,i)=>{acum+=q.aporte+q.prima; let progPrima=esPrima(q.f)?prima:0; sumD+=cuota; sumE+=progPrima; let rend=(sumD+sumE+sumJ)*(Math.pow(1+tea,1/24)-1); sumJ+=rend;
+ qh+=`<tr><td>${i+1}</td><td>${q.f} ${i>=36?"(Colchón)":""}</td><td>${fmt(cuota)}</td><td>${fmt(progPrima)}</td><td><input type="number" value="${q.aporte}" onchange="quincenas[${i}].aporte=+this.value||0;calc()"></td><td><input type="number" value="${q.prima}" onchange="quincenas[${i}].prima=+this.value||0;calc()"></td><td>${fmt(acum)}</td><td>${fmtEUR(acum/tasa)}</td><td>${fmt(rend)}</td><td><span class="badge ${q.aporte>0?"ok":"pend"}">${q.aporte>0?"Listo":"Pendiente"}</span></td></tr>`});
+ qh+=`<tr><td></td><td><b>TOTALES</b></td><td><b>${fmt(sumD)}</b></td><td><b>${fmt(sumE)}</b></td><td><b>${fmt(quincenas.reduce((a,b)=>a+b.aporte,0))}</b></td><td><b>${fmt(quincenas.reduce((a,b)=>a+b.prima,0))}</b></td><td><b>${fmt(acum)}</b></td><td></td><td><b>${fmt(sumJ)}</b></td><td></td></tr>`;
+ $('quincenas').innerHTML=qh; $('totQuincenas').textContent=`${fmt(qTotal)} • Este es Resumen`;
+ let hac=0, hh2=`<tr><th>#</th><th>Fecha</th><th>Concepto</th><th>Medio</th><th>Monto E</th><th>Acumulado F</th><th>EUR G</th></tr>`;
+ hormiga.forEach((r,i)=>{hac+=+r.monto||0; hh2+=`<tr><td>${i+1}</td><td><input type="date" value="${r.fecha}" onchange="hormiga[${i}].fecha=this.value;calc()"></td><td><input value="${r.concepto}" onchange="hormiga[${i}].concepto=this.value"></td><td><input value="${r.medio}" onchange="hormiga[${i}].medio=this.value"></td><td><input type="number" value="${r.monto}" onchange="hormiga[${i}].monto=+this.value||0;calc()"></td><td>${fmt(hac)}</td><td>${fmtEUR(hac/tasa)}</td></tr>`});
+ $('hormiga').innerHTML=hh2; $('hormigaTotal').textContent=fmt(hormigaTotal);
+ let bh=`<tr><th>Orden</th><th>Trámite</th><th>Fecha</th><th>EUR</th><th>COP</th><th>Cubierto</th><th>Avance</th><th>Estado</th></tr>`; let m2=0;
+ bolaData.forEach((b,i)=>{let costo=b[2]*tasa; m2+=costo; let cov=Math.min(costo,Math.max(0,totalAhorrado-(m2-costo))); let av=costo==0?1:cov/costo;
+ bh+=`<tr><td>${i+1}</td><td>${b[0]}</td><td>${b[1]}</td><td>${b[2]}</td><td>${fmt(costo)}</td><td>${fmt(cov)}</td><td>${(av*100).toFixed(1)}%</td><td><span class="badge ${av>=1?"ok":av>0?"prog":"pend"}">${costo==0?"✔ Gratuito":av>=1?"✔ Listo":av>0?"⏳ En progreso":"Pendiente"}</span></td></tr>`});
+ bh+=`<tr><td></td><td><b>TOTAL</b></td><td></td><td><b>10887</b></td><td><b>${fmt(metaCOP)}</b></td><td><b>${fmt(cubTotal)}</b></td><td><b>${(cubTotal/(metaCOP||1)*100).toFixed(1)}%</b></td><td></td></tr>`;
+ $('bola').innerHTML=bh;
+ $('bolaKpis').innerHTML=`<div class="grid"><div class="kpi">Total Ahorrado (E6)<b>${fmt(totalAhorrado)}</b></div><div class="kpi">Total Cubierto<b>${fmt(cubTotal)}</b></div><div class="kpi">Saldo Pendiente<b>${fmt(Math.max(0,metaCOP-cubTotal))}</b></div><div class="kpi">Avance Rubros<b>${(cubTotal/(metaCOP||1)*100).toFixed(2)}%</b></div></div>`;
 }
-function pintar(){
-let c=calc();
-let llenado = calcLlenado(c.total);
-document.getElementById('totalCOP').textContent=fmt(c.total);
-document.getElementById('totalEUR').textContent='€'+(c.total/P.tasa).toFixed(2)+' • Meta: '+fmt(c.META);
-document.getElementById('fill').style.width=Math.max(0.5,c.total/c.META*100)+'%';
-document.getElementById('pct').textContent=fmtPct(c.total/c.META)+' • Falta: '+fmt(Math.max(0,c.META-c.total))+' • Completado: '+c.completados+' / 36';
-document.getElementById('metaCOP').textContent=fmt(c.META);
-document.getElementById('totQ').textContent=fmt(c.totalQ);document.getElementById('totH').textContent=fmt(c.totalH);
-document.getElementById('ahorroQAj').textContent=fmt(c.qAj);document.getElementById('ahorroQNota').textContent='Pendientes: '+c.pendientes+'';
-document.getElementById('ingQ').textContent=fmt(c.ingQ);document.getElementById('libreQ').textContent=fmt(c.libre);
-document.getElementById('saldoP').textContent=fmt(Math.max(0,c.META-c.total));document.getElementById('pctAv').textContent=fmtPct(c.total/c.META);document.getElementById('rendTot').textContent=fmt(c.rendTot);
-let vals=[7200,900,550,1100,302,122,95,85,800,10852];let ids=['c15','c16','c17','c18','c19','c20','c21','c22','c23','c24'];
-vals.forEach((v,i)=>document.getElementById(ids[i]).textContent=fmt(v*P.tasa));
-document.getElementById('hormigaTotal').textContent=fmt(c.totalH);
-
-// PINTAR LLENADO POR PRECIO MENOR
-let htmlLlenado='';
-let completos=0;
-llenado.orden.forEach(o=>{
-  let g=gastos[o.idx];
-  let cub=llenado.cubierto[o.idx]||0;
-  let pct = o.cop===0 ? 100 : Math.min(100, cub/o.cop*100);
-  if(pct>=100) completos++;
-  let estado = pct>=100 ? '✅ LLENO' : pct>0 ? '🟡 '+pct.toFixed(1).replace('.',',')+'% llenando...' : '⚪ Falta '+fmt(o.cop);
-  htmlLlenado += '<div class="llenado-row"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+g[0]+'</b><span><b>'+fmt(cub)+' / '+fmt(o.cop)+'</b> • '+estado+'</span></div><div class="bar" style="height:12px;margin:6px 0"><div class="fill-green" style="width:'+pct+'%"></div></div><div class="small">'+g[2]+' € • Falta: '+fmt(Math.max(0,o.cop-cub))+'</div></div>';
-});
-document.getElementById('llenadoLista').innerHTML=htmlLlenado;
-document.getElementById('llenadoResumen').textContent='Con '+fmt(c.total)+' ya tienes '+completos+' de 12 trámites llenos al 100% • Siguiente por llenar: '+(llenado.orden.find(o=>{let cub=llenado.cubierto[o.idx]||0; return o.cop>0 && cub<o.cop}) ? gastos[llenado.orden.find(o=>{let cub=llenado.cubierto[o.idx]||0; return o.cop>0 && cub<o.cop}).idx][0] : '¡Todo lleno!');
-
-let h=document.getElementById('tablaH'),acc=0;h.innerHTML='';state.hormiga.forEach((x,i)=>{acc+=x.monto;h.innerHTML+='<tr><td>'+(i+1)+'</td><td>'+x.fecha+'</td><td>'+x.concepto+'</td><td>'+x.medio+'</td><td>'+fmt(x.monto)+'</td><td>'+fmt(acc)+'</td><td>€'+(acc/P.tasa).toFixed(2)+'</td><td><button class="mini" onclick="editHormiga('+i+')">✏️</button> <button class="mini" onclick="delHormiga('+i+')">🗑️</button></td></tr>'});
-let q=document.getElementById('tablaQ'),accQ=0;q.innerHTML='';fechas.forEach((f,i)=>{let r=state.quincenas[i]||{aporte:0,prima:0};accQ+=(r.aporte||0)+(r.prima||0);let comp=(r.aporte||0)+(r.prima||0)>0;q.innerHTML+='<tr><td>'+(i+1)+'</td><td>'+f+'</td><td>'+meses[i]+'</td><td>'+fmt(c.qAj)+'</td><td>'+fmt(primasProg[i])+'</td><td>'+fmt(r.aporte||0)+'</td><td>'+fmt(r.prima||0)+'</td><td>'+fmt(accQ)+'</td><td>€'+(accQ/P.tasa).toFixed(2)+'</td><td>'+fmt(c.rendArr[i])+'</td><td>'+(comp?0:1)+'</td><td>'+(comp?'Completado':'Pendiente')+'</td></tr>'});
-document.getElementById('totQ2').textContent='TOTALES: Ahorro Prog. '+fmt(c.qAj*36)+' • Primas Prog. '+fmt(4500000)+' • Aporte Real '+fmt(state.quincenas.reduce((a,b)=>a+(b.aporte||0),0))+' • Prima Real '+fmt(state.quincenas.reduce((a,b)=>a+(b.prima||0),0))+' • Acum '+fmt(accQ)+' • Rend. '+fmt(c.rendTot)+' • Pend. '+c.pendientes+' • '+c.completados+' / 36';
-let ch=document.getElementById('tablaCheck');ch.innerHTML='';checks.forEach((x,i)=>{let s=state.check[i];let cls=s==='Listo'?'ok':s==='En proceso'?'proc':'pend';ch.innerHTML+='<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td><button class="'+cls+' badge" onclick="cycleCheck('+i+')">'+s+'</button></td></tr>'});
-let g=document.getElementById('tablaG');g.innerHTML='';let cubEUR=0,cubCOP=0,totEUR=0,totCOP=0;gastos.forEach((x,i)=>{let s=state.gastos[i];let cub=llenado.cubierto[i]||0;let pctCub = x[2]===0?100:Math.min(100,cub/(x[2]*P.tasa)*100);cubEUR+=cub/P.tasa;cubCOP+=cub;totEUR+=x[2];totCOP+=x[2]*P.tasa;let cls=s==='Listo'?'ok':'pend';g.innerHTML+='<tr><td>'+(i+1)+'</td><td>'+x[0]+'</td><td>'+x[1]+'</td><td>'+x[2]+' €</td><td>'+fmt(x[2]*P.tasa)+'</td><td>'+x[3]+'</td><td><button class="'+cls+' badge" onclick="toggleGasto('+i+')">'+s+'</button></td><td><b>'+fmt(cub)+'</b> de '+fmt(x[2]*P.tasa)+' • '+pctCub.toFixed(1).replace('.',',')+'% '+(pctCub>=100?'✅':'')+'</td></tr>'});
-g.innerHTML+='<tr><td></td><td><b>TOTAL GENERAL</b></td><td></td><td><b>'+totEUR+' €</b></td><td><b>'+fmt(totCOP)+'</b></td><td></td><td><b>'+state.gastos.filter(s=>s==='Listo').length+' / 12 Listos</b></td><td><b>'+fmt(cubCOP)+'</b></td></tr>';
-document.getElementById('resGastos').textContent='Total Presupuesto: '+totEUR+' € / '+fmt(totCOP)+' • Cubierto con tu ahorro (del más barato al más caro): '+fmt(cubCOP)+' • Saldo: '+fmt(Math.max(0,totCOP-cubCOP))+' • Avance: '+fmtPct(totCOP?cubCOP/totCOP:0);
-if(chartLinea){try{updateLinea();}catch(e){}}
-if(chartDona){try{updateMedidor();}catch(e){}}
-}
-function addHormiga(){let m=parseInt(document.getElementById('montoH').value);if(!m)return alert('Escribe monto');state.hormiga.push({fecha:new Date().toLocaleDateString('es-CO'),concepto:document.getElementById('conceptoH').value||'Ahorro Hormiga',medio:document.getElementById('medioH').value,monto:m});document.getElementById('montoH').value='';save();}
-function delHormiga(i){if(confirm('¿Borrar '+fmt(state.hormiga[i].monto)+'?')){state.hormiga.splice(i,1);save();}}
-function editHormiga(i){let n=prompt('Nuevo monto '+state.hormiga[i].concepto,state.hormiga[i].monto);if(n!==null&&!isNaN(parseInt(n))){state.hormiga[i].monto=parseInt(n);save();}}
-function addQuincena(){let v=parseInt(document.getElementById('aporteQ').value)||0;let p=parseInt(document.getElementById('primaQ').value)||0;if(!v&&!p)return alert('Escribe aporte o prima');let idx=state.quincenas.findIndex(x=>!((x.aporte||0)+(x.prima||0)));if(idx===-1)idx=state.quincenas.length;state.quincenas[idx]={aporte:v,prima:p};document.getElementById('aporteQ').value='';document.getElementById('primaQ').value='';save();alert('Quincena '+(idx+1)+' registrada');}
-function editQuincenaSel(){let idx=state.quincenas.length-1;if(idx<0)return alert('No hay quincenas');let q=state.quincenas[idx];let v=prompt('Aporte quincena '+(idx+1),q.aporte);let p=prompt('Prima quincena '+(idx+1),q.prima);if(v!==null)q.aporte=parseInt(v)||0;if(p!==null)q.prima=parseInt(p)||0;save();}
-function cycleCheck(i){let order=["Pendiente","En proceso","Listo"];state.check[i]=order[(order.indexOf(state.check[i])+1)%3];save();}
-function toggleGasto(i){state.gastos[i]=state.gastos[i]==='Listo'?'Pendiente':'Listo';save();}
-function updateLinea(){
-let c=calc();
-let cortes=[2,6,10,14,18,22,26,30,34,36];
-let datos=cortes.map(function(corte){
-let sumaQ=0;
-for(let i=0;i<corte;i++){let q=state.quincenas[i];if(q)sumaQ+=(q.aporte||0)+(q.prima||0);}
-return sumaQ+c.totalH;
-});
-let datosFinal=datos.map(function(v,i){
-if(i===0)return v;
-if(cortes[i]<=Math.max(c.completados,2))return v;
-return null;
-});
-chartLinea.data.datasets[1].data=datosFinal;
-chartLinea.data.datasets[1].label='Ahorro real '+fmt(c.total);
-chartLinea.update();
-}
-function updateMedidor(){
-let c=calc();
-let falta=Math.max(0,c.META-c.total);
-chartDona.data.datasets[0].data=[c.total,falta];
-chartDona.update();
-let el=document.getElementById('textoMedidor');
-if(el)el.textContent='Llevas '+fmt(c.total)+' de '+fmt(c.META)+' • '+fmtPct(c.total/c.META)+' • Falta '+fmt(falta);
-let lista=document.getElementById('listaPresupuesto');
-if(lista){
-let items=[['Solvencia 7.200 €',7200],['Matrícula 900 €',900],['Seguro 550 €',550],['Tiquetes 1.100 €',1100],['Trámites 302 €',302],['Instalación 800 €',800]];
-let html='';
-items.forEach(function(it){
-let pct=(it[1]/10852*100).toFixed(1);
-html+='<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9"><span>'+it[0]+'</span><b>'+fmt(it[1]*P.tasa)+' • '+pct+'%</b></div>';
-});
-lista.innerHTML=html;
-}
-}
-chartDona=new Chart(document.getElementById('chartDona'),{type:'doughnut',data:{labels:['Ahorrado','Falta'],datasets:[{data:[30600,40915404-30600],backgroundColor:['#16a34a','#e2e8f0']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){return ' '+c.label+': $'+c.parsed.toLocaleString('es-CO');}}}}}});
-var prog=[2021378,6070000,10100000,15600000,19700000,23700000,29300000,33300000,37400000,40915404];
-chartLinea=new Chart(document.getElementById('chartLinea'),{type:'line',data:{labels:['Dic 26','Feb 27','Abr 27','Jun 27','Ago 27','Oct 27','Dic 27','Feb 28','Abr 28','May 28'],datasets:[{label:'Proyección acumulada',data:prog,borderColor:'#f59e0b',fill:false,tension:0.3},{label:'Ahorro real',data:[30600,null,null,null,null,null,null,null,null,null],borderColor:'#16a34a',fill:false,tension:0.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:function(c){return ' '+c.dataset.label+': $'+(c.parsed.y||0).toLocaleString('es-CO');}}}},scales:{y:{ticks:{callback:function(v){return '$'+(v/1000000).toFixed(1)+'M';}}}}}});
-pintar();
-updateLinea();
-updateMedidor();
-</script>
-</body>
-</html>
+function addHormiga(){hormiga.push({fecha:"",concepto:"",medio:"",monto:0});calc()}
+['salario','prima','tasa','tea'].forEach(id=>$(id).addEventListener('input',calc));
+calc();
+</script></body></html>
