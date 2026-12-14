@@ -26,7 +26,7 @@ small{color:#555}.hidden{display:none}.sub{color:#666;padding-left:14px}.bola-ro
 <div class="card count"><h2>⏳ CUENTA REGRESIVA - CITA BLS 25 MAYO 2028</h2>
 <h1 id="diasFaltan">...</h1><p id="diasDetalle"></p>
 <p><b>Tu ritmo hoy:</b> <span id="ritmoDia"></span> por día para llegar • <span id="ritmoQuincena"></span> por quincena que queda</p>
-<p><small>Esta cuenta baja sola cada día que abres el HTML. No tienes que tocar nada.</small></p>
+<p><small></small></p>
 <div id="hitosCuenta"></div></div>
 
 <!-- BARRA -->
@@ -141,7 +141,7 @@ function calc(){
  bh+=`<tr><td>${i+1}</td><td>${b[0]}</td><td>${b[1]}</td><td>${b[2]}</td><td>${fmt(costo)}</td><td>${fmt(cov)}</td><td>${(av*100).toFixed(1)}%</td><td><span class="badge ${av>=1?"ok":av>0?"prog":"pend"}">${costo==0?"✔ Gratuito":av>=1?"✔ Listo":av>0?"⏳ En progreso":"Pendiente"}</span></td></tr>`});
  bh+=`<tr><td></td><td><b>TOTAL</b></td><td></td><td><b>10887</b></td><td><b>${fmt(metaCOP)}</b></td><td><b>${fmt(cubTotal)}</b></td><td><b>${(cubTotal/(metaCOP||1)*100).toFixed(1)}%</b></td><td></td></tr>`;
  $('bola').innerHTML=bh;
- $('bolaKpis').innerHTML=`<div class="grid"><div class="kpi">Total Ahorrado (E6)<b>${fmt(totalAhorrado)}</b></div><div class="kpi">Total Cubierto<b>${fmt(cubTotal)}</b></div><div class="kpi">Saldo Pendiente<b>${fmt(Math.max(0,metaCOP-cubTotal))}</b></div><div class="kpi">Avance Rubros<b>${(cubTotal/(metaCOP||1)*100).toFixed(2)}%</b></div></div>`;
+ $('bolaKpis').innerHTML=`<div class="grid"><div class="kpi">Total Ahorrado<b>${fmt(totalAhorrado)}</b></div><div class="kpi">Total Cubierto<b>${fmt(cubTotal)}</b></div><div class="kpi">Saldo Pendiente<b>${fmt(Math.max(0,metaCOP-cubTotal))}</b></div><div class="kpi">Avance Rubros<b>${(cubTotal/(metaCOP||1)*100).toFixed(2)}%</b></div></div>`;
 }
 function addHormiga(){hormiga.push({fecha:"",concepto:"",medio:"",monto:0});calc()}
 ['salario','prima','tasa','tea'].forEach(id=>$(id).addEventListener('input',calc));
