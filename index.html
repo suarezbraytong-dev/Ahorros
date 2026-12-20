@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Ahorro - Derecho Andalucía 2028</title>
+<script type="importmap">{ "imports": { "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js", "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js", "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" } }</script>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,Arial;margin:0;background:#f2f6fb;color:#111}
 header{background:#1F4E78;color:#fff;padding:16px 14px;text-align:center}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
@@ -16,36 +17,35 @@ input,select{width:100%;padding:8px;border:1px solid #bcd;border-radius:8px}inpu
 .bar{height:28px;background:#e5e5e5;border-radius:20px;overflow:hidden;position:relative}.bar i{display:block;height:100%;background:#1F4E78;transition:width .4s}.bar span{position:absolute;left:0;right:0;top:0;line-height:28px;text-align:center;font-weight:800;color:#1F4E78;font-size:13px}
 .mini{height:18px;background:#e5e5e5;border-radius:20px;overflow:hidden;position:relative}.mini i{display:block;height:100%;transition:width .4s}.mini span{position:absolute;left:0;right:0;top:0;line-height:18px;text-align:center;font-size:11px;font-weight:700}
 .badge{padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}.ok{background:#d4edda}.pend{background:#fff3cd}.prog{background:#cce5ff}
-small{color:#555}.hidden{display:none}.sub{color:#666;padding-left:14px}.bola-row{display:grid;grid-template-columns:170px 1fr 150px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:13px}@media(max-width:650px){.bola-row{grid-template-columns:1fr}}
+small{color:#555}.hidden{display:none!important}.sub{color:#666;padding-left:14px}.bola-row{display:grid;grid-template-columns:170px 1fr 150px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:13px}@media(max-width:650px){.bola-row{grid-template-columns:1fr}}
 .count{border:2px solid #1F4E78;text-align:center}.count h1{font-size:42px;color:#1F4E78;margin:4px}.hito{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #eee;font-size:13px}.hito b{color:#1F4E78}.hito.cita{background:#FFE0E0}.hito.cita b{color:#C00}
+.topbar{background:#fff;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.topbar button{padding:9px 14px;border:0;border-radius:20px;background:#1F4E78;color:#fff;font-weight:700;cursor:pointer}
+#estadoSync{font-size:12px;font-weight:700;color:#1F4E78}
 </style></head><body>
 <header><h1>CONTROL DE AHORRO - DERECHO ANDALUCÍA 2028</h1><p></p></header>
+<div class="topbar">
+  <span id="estadoSync">Conectando...</span>
+  <button onclick="guardarFirebase()" style="background:#28A745">💾 Guardar</button>
+</div>
 <div class="tabs" id="tabs"></div><main>
 <section id="tab-Resumen">
-<!-- CUENTA REGRESIVA NUEVA v4 -->
 <div class="card count"><h2>⏳ CUENTA REGRESIVA - CITA BLS 25 MAYO 2028</h2>
 <h1 id="diasFaltan">...</h1><p id="diasDetalle"></p>
 <p><b>Tu ritmo hoy:</b> <span id="ritmoDia"></span> por día para llegar • <span id="ritmoQuincena"></span> por quincena que queda</p>
-<p><small></small></p>
 <div id="hitosCuenta"></div></div>
-
-<!-- BARRA -->
 <div class="card"><h2>📊 COMO VAS - BARRA GRÁFICA</h2>
 <p><b id="barraTitulo"></b></p><div class="bar"><i id="barTotal"></i><span id="barTotalTxt"></span></div>
-<p><small></small></p>
 <div class="grid" id="kpis"></div></div>
-
-<div class="card"><h2>📊 BOLA DE NIEVE - Barra por rubro</h2><p><small></small></p><div id="bolaBarras"></div></div>
-
+<div class="card"><h2>📊 BOLA DE NIEVE - Barra por rubro</h2><div id="bolaBarras"></div></div>
 <div class="card"><h2>PARÁMETROS - Edita en azul</h2><div class="grid">
 <label>Salario mensual neto ($ COP)<input class="edit" id="salario" type="number" value="3000000"></label>
 <label>Valor cada prima legal ($ COP)<input class="edit" id="prima" type="number" value="1500000"></label>
 <label>Tasa cambio ($ / EUR)<input class="edit" id="tasa" type="number" value="3770.31" step="0.01"></label>
 <label>Tasa E.A. - ej 0.1 = 10%<input class="edit" id="tea" type="number" value="0.1" step="0.01"></label>
 </div><p><small><b></b><span id="primasProgTxt"></span></small></p></div>
-<div class="card"><h2>DESGLOSE PRESUPUESTO</h2><div style="overflow-x:auto"><table id="presupuesto"></table></div><p><small></small></p></div>
+<div class="card"><h2>DESGLOSE PRESUPUESTO</h2><div style="overflow-x:auto"><table id="presupuesto"></table></div></div>
 </section>
-
 <section id="tab-ViajeBogota" class="hidden"><div class="card"><h2>VIAJE BOGOTÁ - BLS</h2><div class="grid">
 <label>Origen<input class="edit" value="Cali (CLO)"></label><label>Salida<input class="edit" type="date" value="2028-05-24"></label>
 <label>Destino<input class="edit" value="Bogotá D.C. (BLS)"></label><label>Cita BLS<input class="edit" type="date" value="2028-05-25"></label>
@@ -53,8 +53,8 @@ small{color:#555}.hidden{display:none}.sub{color:#666;padding-left:14px}.bola-ro
 <p><b id="avanceCarpeta"></b> • <span id="avanceCarpetaPct"></span></p></div>
 <div class="card"><h2>13 DOCUMENTOS</h2><div style="overflow-x:auto"><table id="docs"></table></div></div></section>
 <section id="tab-Hitos" class="hidden"><div class="card"><h2>HITOS</h2><p><b id="hitosTxt"></b></p><div style="overflow-x:auto"><table id="hitos"></table></div></div></section>
-<section id="tab-Quincenas" class="hidden"><div class="card"><h2>QUINCENAS</h2><p><small></small></p><div style="overflow-x:auto"><table id="quincenas"></table></div><p id="totQuincenas"></p></div></section>
-<section id="tab-Hormiga" class="hidden"><div class="card"><h2>HORMIGA - 100 filas</h2><p>Total Hormiga<b id="hormigaTotal"></b></p><div style="overflow-x:auto"><table id="hormiga"></table></div><button onclick="addHormiga()">+ Agregar fila</button></div></section>
+<section id="tab-Quincenas" class="hidden"><div class="card"><h2>QUINCENAS</h2><div style="overflow-x:auto"><table id="quincenas"></table></div><p id="totQuincenas"></p></div></section>
+<section id="tab-Hormiga" class="hidden"><div class="card"><h2>HORMIGA - 100 filas</h2><p>Total Hormiga <b id="hormigaTotal"></b></p><div style="overflow-x:auto"><table id="hormiga"></table></div><button onclick="addHormiga()">+ Agregar fila</button></div></section>
 <section id="tab-BolaDeNieve" class="hidden"><div class="card"><h2>BOLA DE NIEVE - Tabla</h2><div id="bolaKpis"></div><div style="overflow-x:auto"><table id="bola"></table></div></div></section>
 </main>
 <script>
@@ -75,14 +75,12 @@ let hormiga=[{fecha:"2026-12-05",concepto:"Ahorro Hormiga",medio:'Cajita "Españ
 for(let i=1;i<100;i++) hormiga.push({fecha:"",concepto:"",medio:"",monto:0});
 let docsState=docsList.map(()=> "Pendiente");
 let hitosState=hitosData.map(r=>r[4]);
-// CUENTA REGRESIVA - se calcula con fecha de hoy del celular
 function diasHasta(fechaStr){let hoy=new Date(); hoy.setHours(0,0,0,0); let f=new Date(fechaStr); return Math.max(0,Math.ceil((f-hoy)/(1000*60*60*24)));}
 function renderCuenta(faltaCOP){
   let dias=diasHasta('2028-05-25');
   $('diasFaltan').textContent=dias+' DÍAS';
   $('diasDetalle').textContent=Math.floor(dias/7)+' semanas • '+(dias/30.44).toFixed(1)+' meses • 36 quincenas hasta la cita';
   $('ritmoDia').textContent=dias>0?fmt(faltaCOP/dias):fmt(0);
-  // Quincenas que quedan: 36 - quincenas ya pasadas (aprox por fecha)
   let quincenasRestantes=36 - quincenas.filter(q=>q.aporte>0).length;
   $('ritmoQuincena').textContent=fmt(faltaCOP/Math.max(1,quincenasRestantes));
   let hitosC=[["Apostilla 4 docs","2027-10-15"],["Solvencia 7.200 €","2027-11-30"],["UNEDasiss","2028-02-15"],["Matrícula + Carta","2028-04-15"],["CITA BLS BOGOTÁ","2028-05-25"],["VIAJE A MÁLAGA","2028-09-01"]];
@@ -144,6 +142,57 @@ function calc(){
  $('bolaKpis').innerHTML=`<div class="grid"><div class="kpi">Total Ahorrado<b>${fmt(totalAhorrado)}</b></div><div class="kpi">Total Cubierto<b>${fmt(cubTotal)}</b></div><div class="kpi">Saldo Pendiente<b>${fmt(Math.max(0,metaCOP-cubTotal))}</b></div><div class="kpi">Avance Rubros<b>${(cubTotal/(metaCOP||1)*100).toFixed(2)}%</b></div></div>`;
 }
 function addHormiga(){hormiga.push({fecha:"",concepto:"",medio:"",monto:0});calc()}
+window.calc=calc; window.addHormiga=addHormiga;
 ['salario','prima','tasa','tea'].forEach(id=>$(id).addEventListener('input',calc));
 calc();
-</script></body></html>
+</script>
+<script type="module">
+import { initializeApp } from "firebase/app";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth";
+import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
+const firebaseConfig = {
+  apiKey: "AIzaSyDIiiuSr6lHHDoZk3eqejBkevPox8xmXEQ",
+  authDomain: "ahorros-226c4.firebaseapp.com",
+  projectId: "ahorros-226c4",
+  storageBucket: "ahorros-226c4.firebasestorage.app",
+  messagingSenderId: "980311655343",
+  appId: "1:980311655343:web:dc4e9b3fc9636474a3255a",
+  measurementId: "G-8NHZTHYRPM"
+};
+const appFB = initializeApp(firebaseConfig);
+const authFB = getAuth(appFB);
+const dbFB = getFirestore(appFB);
+let userFB = null;
+const DOC_ID = "mi-ahorro-personal";
+async function guardarFirebase(){
+  if(!userFB){ alert("Conectando... espera 2 seg y vuelve a dar Guardar"); return; }
+  document.getElementById('estadoSync').textContent = "Guardando...";
+  await setDoc(doc(dbFB, "ahorros", DOC_ID), {
+    quincenas, hormiga, docsState, hitosState,
+    salario: document.getElementById('salario').value,
+    prima: document.getElementById('prima').value,
+    tasa: document.getElementById('tasa').value,
+    tea: document.getElementById('tea').value,
+    actualizado: new Date().toISOString()
+  });
+  document.getElementById('estadoSync').textContent = "✅ Guardado " + new Date().toLocaleTimeString();
+}
+async function cargarFirebase(){
+  const snap = await getDoc(doc(dbFB, "ahorros", DOC_ID));
+  if(!snap.exists()){ document.getElementById('estadoSync').textContent = "✅ Conectado - Sin datos aún, guarda el primero"; return; }
+  const d = snap.data();
+  if(d.quincenas) quincenas = d.quincenas;
+  if(d.hormiga) hormiga = d.hormiga;
+  if(d.docsState) docsState = d.docsState;
+  if(d.hitosState) hitosState = d.hitosState;
+  if(d.salario) document.getElementById('salario').value = d.salario;
+  if(d.prima) document.getElementById('prima').value = d.prima;
+  if(d.tasa) document.getElementById('tasa').value = d.tasa;
+  if(d.tea) document.getElementById('tea').value = d.tea;
+  calc();
+  document.getElementById('estadoSync').textContent = "✅ Cargado desde Firebase";
+}
+onAuthStateChanged(authFB, u => { if(u){ userFB = u; cargarFirebase(); } else { signInAnonymously(authFB).catch(e=>{ document.getElementById('estadoSync').textContent = "Error: " + e.message; }); } });
+window.guardarFirebase = guardarFirebase;
+</script>
+</body></html>
