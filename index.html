@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Ahorro - Derecho Andalucía 2028</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0A1F44">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Andalucía 2028">
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 <script type="importmap">{ "imports": { "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js", "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js", "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" } }</script>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,Arial;margin:0;background:#f2f6fb;color:#111}
@@ -22,11 +31,45 @@ small{color:#555}.hidden{display:none!important}.sub{color:#666;padding-left:14p
 .topbar{background:#fff;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
 .topbar button{padding:9px 14px;border:0;border-radius:20px;background:#1F4E78;color:#fff;font-weight:700;cursor:pointer}
 #estadoSync{font-size:12px;font-weight:700;color:#1F4E78}
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#0A1F44,#1F4E78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:opacity .6s}
+#splash.oculto{opacity:0;pointer-events:none}
+#splash img{width:170px;height:170px;border-radius:32px;box-shadow:0 12px 35px #0008;animation:pulso 1.6s ease-in-out infinite}
+#splash h1{margin:22px 0 4px;font-size:24px;letter-spacing:1px}
+#splash p{margin:0;opacity:.85}
+#splash .carga{width:210px;height:8px;background:#ffffff33;border-radius:20px;overflow:hidden;margin-top:28px}
+#splash .carga i{display:block;height:100%;width:40%;background:#D4AF37;border-radius:20px;animation:cargar 1.1s ease-in-out infinite alternate}
+#splash small{color:#fff;opacity:.75;margin-top:12px}
+@keyframes pulso{50%{transform:scale(1.045)}}
+@keyframes cargar{from{margin-left:0}to{margin-left:60%}}
+#pin{position:fixed;inset:0;z-index:10000;background:linear-gradient(180deg,#0A1F44,#1F4E78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#pin img{width:110px;height:110px;border-radius:24px}
+#pin input{width:180px;text-align:center;font-size:28px;letter-spacing:10px;padding:12px;border-radius:12px;border:0}
+#pin button{padding:12px 28px;border:0;border-radius:24px;background:#D4AF37;font-weight:800;cursor:pointer}
+#pin small{color:#fff;opacity:.8}
+@media print{.tabs,.topbar,#splash,#pin{display:none!important}section{display:block!important}}
 </style></head><body>
+<div id="pin" class="hidden">
+  <img src="favicon.png" alt="">
+  <h2 style="color:#fff;margin:0">🔒 Tu PIN</h2>
+  <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+  <button onclick="verificarPin()">Entrar</button>
+  <small id="pinMsg"></small>
+</div>
+<div id="splash">
+  <img src="favicon.png" alt="Derecho Andalucía 2028">
+  <h1>CONTROL DE AHORRO</h1>
+  <p>Derecho Andalucía 2028 ⚖️</p>
+  <div class="carga"><i></i></div>
+  <p id="fraseSplash" style="margin-top:18px;font-style:italic;max-width:300px"></p>
+  <small id="diasSplash">Cargando tu meta...</small>
+</div>
 <header><h1>CONTROL DE AHORRO - DERECHO ANDALUCÍA 2028</h1><p></p></header>
 <div class="topbar">
   <span id="estadoSync">Conectando...</span>
   <button onclick="guardarFirebase()" style="background:#28A745">💾 Guardar</button>
+  <button onclick="exportarCSV()">⬇️ Excel</button>
+  <button onclick="window.print()">🖨️ PDF</button>
+  <button onclick="localStorage.removeItem('pinHash');sessionStorage.removeItem('pinOk');location.reload()">🔑 Cambiar PIN</button>
 </div>
 <div class="tabs" id="tabs"></div><main>
 <section id="tab-Resumen">
@@ -37,11 +80,17 @@ small{color:#555}.hidden{display:none!important}.sub{color:#666;padding-left:14p
 <div class="card"><h2>📊 COMO VAS - BARRA GRÁFICA</h2>
 <p><b id="barraTitulo"></b></p><div class="bar"><i id="barTotal"></i><span id="barTotalTxt"></span></div>
 <div class="grid" id="kpis"></div></div>
+<div class="card"><h2>🔒 DOS BOLSAS</h2><div class="grid" id="bolsas"></div></div>
+<div class="card"><h2>🚦 SEMÁFORO POR HITO</h2><div id="semaforo"></div></div>
+<div class="card"><h2>📈 EVOLUCIÓN: DEBERÍAS VS LLEVAS</h2>
+<canvas id="grafica" width="1000" height="360" style="width:100%"></canvas>
+<small><span style="color:#999">━ Deberías llevar</span> &nbsp; <span style="color:#1F4E78">━ Llevas</span></small></div>
 <div class="card"><h2>📊 BOLA DE NIEVE - Barra por rubro</h2><div id="bolaBarras"></div></div>
 <div class="card"><h2>PARÁMETROS - Edita en azul</h2><div class="grid">
 <label>Salario mensual neto ($ COP)<input class="edit" id="salario" type="number" value="3000000"></label>
 <label>Valor cada prima legal ($ COP)<input class="edit" id="prima" type="number" value="1500000"></label>
-<label>Tasa cambio ($ / EUR)<input class="edit" id="tasa" type="number" value="3770.31" step="0.01"></label>
+<label>Tasa cambio ($ / EUR)<input class="edit" id="tasa" type="number" value="3770.31" step="0.01">
+<button type="button" onclick="actualizarTasa()" style="margin-top:6px;padding:8px 12px;border:0;border-radius:20px;background:#1F4E78;color:#fff;font-weight:700;cursor:pointer">🔄 Traer tasa de hoy</button></label>
 <label>Tasa E.A. - ej 0.1 = 10%<input class="edit" id="tea" type="number" value="0.1" step="0.01"></label>
 </div><p><small><b></b><span id="primasProgTxt"></span></small></p></div>
 <div class="card"><h2>DESGLOSE PRESUPUESTO</h2><div style="overflow-x:auto"><table id="presupuesto"></table></div></div>
@@ -56,19 +105,127 @@ small{color:#555}.hidden{display:none!important}.sub{color:#666;padding-left:14p
 <section id="tab-Quincenas" class="hidden"><div class="card"><h2>QUINCENAS</h2><div style="overflow-x:auto"><table id="quincenas"></table></div><p id="totQuincenas"></p></div></section>
 <section id="tab-Hormiga" class="hidden"><div class="card"><h2>HORMIGA - 100 filas</h2><p>Total Hormiga <b id="hormigaTotal"></b></p><div style="overflow-x:auto"><table id="hormiga"></table></div><button onclick="addHormiga()">+ Agregar fila</button></div></section>
 <section id="tab-BolaDeNieve" class="hidden"><div class="card"><h2>BOLA DE NIEVE - Tabla</h2><div id="bolaKpis"></div><div style="overflow-x:auto"><table id="bola"></table></div></div></section>
+<section id="tab-Universidades" class="hidden">
+<div class="card"><h2>🎓 COMPARADOR DERECHO - ANDALUCÍA</h2>
+<label>Tu nota estimada UNEDasiss (sobre 10, sin PCE)
+<input class="edit" id="miNota" type="number" step="0.01" value="5" oninput="renderUnis()"></label>
+<p><small>Notas de corte 2025-26, editables. Arriendo = habitación aprox./mes, editable.</small></p>
+<div style="overflow-x:auto"><table id="unis"></table></div>
+<p id="uniConsejo"></p></div></section>
+<section id="tab-Maleta" class="hidden">
+<div class="card"><h2>🧳 MALETA Y LLEGADA A ANDALUCÍA</h2>
+<p><b id="maletaAvance"></b></p>
+<div class="bar"><i id="maletaBar"></i><span id="maletaBarTxt"></span></div>
+<div id="maletaLista"></div></div></section>
 </main>
 <script>
+let splashInicio = Date.now();
+function ocultarSplash(){
+  const s = document.getElementById('splash');
+  if(!s) return;
+  const espera = Math.max(0, 900 - (Date.now() - splashInicio));
+  setTimeout(() => { s.classList.add('oculto'); setTimeout(() => s.remove(), 650); }, espera);
+}
+setTimeout(ocultarSplash, 4000);
+const frases=[
+ "Hoy también cuentas.","Cada quincena es un paso a Andalucía.",
+ "No es suerte, es constancia.","Tu yo de 2028 te está mirando.",
+ "Ahorrar hoy, estudiar mañana.","La balanza se inclina a tu favor.",
+ "Un euro a la vez.","Cali hoy, Andalucía mañana.",
+ "Disciplina es libertad.","Lo que no se mide, no se logra.",
+ "Tu toga te está esperando.","Paciencia: los grandes planes toman 36 quincenas."];
+const hoyF=new Date();
+const diaAnio=Math.floor((hoyF-new Date(hoyF.getFullYear(),0,0))/86400000);
+document.getElementById('fraseSplash').textContent='"'+frases[diaAnio%frases.length]+'"';
+const diasMeta=Math.max(0,Math.ceil((new Date('2028-05-25')-hoyF)/86400000));
+document.getElementById('diasSplash').textContent=diasMeta+" días para tu cita BLS ⚖️";
 const $=id=>document.getElementById(id);
 const fmt=n=>"$ "+Math.round(n).toLocaleString('es-CO');
 const fmtEUR=n=>n.toLocaleString('es-CO',{maximumFractionDigits:0})+" €";
-const tabs=["Resumen","ViajeBogota","Hitos","Quincenas","Hormiga","BolaDeNieve"];
+function hashPin(p){let h=0;for(const c of p)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function verificarPin(){
+  const p=$('pinInput').value;
+  if(p.length!==4){$('pinMsg').textContent="Son 4 dígitos";return}
+  const guardado=localStorage.getItem('pinHash');
+  if(!guardado){localStorage.setItem('pinHash',hashPin(p));sessionStorage.setItem('pinOk','1');$('pin').remove();alert("✅ PIN creado. Guárdalo bien.");return}
+  if(hashPin(p)==guardado){sessionStorage.setItem('pinOk','1');$('pin').remove()}
+  else{$('pinMsg').textContent="❌ PIN incorrecto";$('pinInput').value=""}
+}
+window.verificarPin=verificarPin;
+if(sessionStorage.getItem('pinOk')!=='1'){
+  $('pin').classList.remove('hidden');
+  $('pinMsg').textContent=localStorage.getItem('pinHash')?"Escribe tu PIN":"Primera vez: crea tu PIN de 4 dígitos";
+  $('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')verificarPin()});
+} else $('pin').remove();
+const tabs=["Resumen","ViajeBogota","Hitos","Quincenas","Hormiga","BolaDeNieve","Universidades","Maleta"];
 tabs.forEach(t=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{tabs.forEach(x=>$('tab-'+x).classList.add('hidden'));document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));$('tab-'+t).classList.remove('hidden');b.classList.add('on')};if(t=='Resumen')b.classList.add('on');$('tabs').appendChild(b)});
 const presMain=[["1. Fondo solvencia (12 meses x 600 €)",7200,"Intacto desde Nov 2027","Requisito IPREM"],["2. Matrícula 1er año Derecho",900,"Abr-May 2028","60 créditos ECTS"],["3. Seguro médico privado anual",550,"Mayo 2028","Sin copagos"],["4. Tiquetes aéreos (Ida y regreso)",1100,"May-Jul 2028","Colombia-España"],["5. Trámites",337,"Oct 2027-Jun 2028","Suma sub-rubros"],["6. Instalación (Fianza + TIE)",800,"Ago-Sep 2028","Fianza + TIE"]];
 const presSub=[["5.1 Apostilla (4 docs)",35,"Oct-Nov 2027","Diploma, acta, notas, Saber 11"],["5.2 UNEDasiss",122,"Feb 2028","Homologación"],["5.3 Visado + BLS",95,"May-Jun 2028","Pago Bogotá"],["5.4 Certificado médico RSI 2005",85,"Mayo 2028","Médico autorizado"]];
 const docsList=[[1,"Impreso Solicitud Visado Nacional","Original + 1 copia","No","Diligenciado y firmado"],["2","Fotografía carné","1 foto pegada","No","Fondo blanco"],["3","Pasaporte vigente","Original + copia pág. datos","No","1 año vigencia"],["4","Cédula","Original + copia ambas caras","No","Residencia Bogotá"],["5","Confirmación Cita BLS","Impreso 1 copia","No","Web BLS"],["6","Carta Admisión Andalucía","Original + copia","No","Derecho, presencial"],["7","Pago Matrícula","Impreso + copia","No","60 créditos ~900 €"],["8","Cuestionario Estudios","Original firmado + copia","No","Alojamiento Andalucía"],["9","Solvencia 100% IPREM","Originales + copias","No","Extractos 6 meses ≥7.200 €"],["10","Seguro Médico Español","Certificado + copia","No","Sin copagos"],["11","Antecedentes Penales","Original apostillado + copia","Sí","Vigencia 3 meses"],["12","Certificado Médico RSI 2005","Original + copia","No","Médico autorizado"],["13","Pago BLS","Pago presencial","No","Exento tasa consular"]];
 const hitosData=[["Dic 2026","Finanzas","Abrir cuenta alto rendimiento y ahorro quincenal","Cajita España 2028","Listo"],["Ene 2027","Académico","Descargar Saber 11 y verificar diploma/acta","Validar nombres","Pendiente"],["Jun 2027","Finanzas","Prima junio $1,5M + Bloque 1 divisas ~$15M","Tasa favorable","Pendiente"],["Oct-Nov 2027","Académico","Apostillar diploma, acta, notas y Saber 11","4 docs (35 €)","Pendiente"],["Nov 2027","Finanzas","HITO: 7.200 € solvencia","IPREM 12 meses","Pendiente"],["Dic 2027","Finanzas","Prima diciembre + extractos estables 6 meses","Sin atípicos","Pendiente"],["Ene-Feb 2028","Académico","UNEDasiss (5,000/10, sin PCE)","122 €","Pendiente"],["Mar 2028","Universidad","Preinscripción Distrito Único (Derecho)","Gratis","Pendiente"],["Abr-May 2028","Universidad","Matrícula ~900 € + carta admisión","Para visa","Pendiente"],["May-Jun 2028","Visa Bogotá","Cita BLS, seguro, RSI","Ver ViajeBogota","Pendiente"],["Jun-Ago 2028","Finanzas / Viaje","Ahorro refuerzo + tiquetes","Colchón","Pendiente"],["Sep 2028","Andalucía","Viajar, empadronarse, TIE 30 días","790-012 + fianza","Pendiente"]];
 const bolaData=[["Certificado Saber 11 + Diploma y Acta","Ene 2027",0],["Preinscripción Distrito Único","Mar 2028",0],["Empadronamiento y Tasa TIE (790-012)","Sep 2028",20],["Apostilla (4 docs)","Oct-Nov 2027",35],["Certificado médico RSI 2005","May 2028",85],["Tasa visado + BLS","May-Jun 2028",95],["UNEDasiss","Ene-Feb 2028",122],["Seguro médico anual","May 2028",550],["Instalación (Fianza piso)","Ago-Sep 2028",780],["Matrícula 1er año Derecho","Abr-May 2028",900],["Tiquetes aéreos","May-Jul 2028",1100],["Fondo Solvencia IPREM","Nov 2027",7200]];
-const qFechas=["15 Dic 2026","30 Dic 2026","15 Ene 2027","30 Ene 2027","15 Feb 2027","30 Feb 2027","15 Mar 2027","30 Mar 2027","15 Abr 2027","30 Abr 2027","15 May 2027","30 May 2027","15 Jun 2027","30 Jun 2027","15 Jul 2027","30 Jul 2027","15 Ago 2027","30 Ago 2027","15 Sep 2027","30 Sep 2027","15 Oct 2027","30 Oct 2027","15 Nov 2027","30 Nov 2027","15 Dic 2027","30 Dic 2027","15 Ene 2028","30 Ene 2028","15 Feb 2028","30 Feb 2028","15 Mar 2028","30 Mar 2028","15 Abr 2028","30 Abr 2028","15 May 2028","30 May 2028","15 Jun 2028","30 Jun 2028","15 Jul 2028","30 Jul 2028","15 Ago 2028","30 Ago 2028"];
+let unisData=[
+ ["Málaga (UMA)",8.63,285,450,"Costa del Sol"],
+ ["Sevilla (US)",8.39,500,380,"La más grande, 500 plazas"],
+ ["Granada (UGR)",8.50,430,320,"Prestigio, vida barata"],
+ ["Cádiz (UCA)",7.95,245,350,"Plan B sólido"],
+ ["Almería (UAL)",7.39,165,280,"La más accesible y barata"],
+ ["Jaén (UJA)",7.00,180,260,"Arriendo regalado"],
+ ["Huelva (UHU)",6.50,150,270,"Casi seguro entras"],
+ ["Córdoba (UCO)",7.80,220,300,"Equilibrio precio/nota"]];
+function renderUnis(){
+ const mi=+$('miNota').value||0;
+ let h=`<tr><th>Universidad</th><th>Corte</th><th>Plazas</th><th>Arriendo €/mes</th><th>¿Entras?</th><th>Nota</th></tr>`;
+ unisData.forEach((u,i)=>{
+  const entra=mi>=u[1], cerca=!entra&&mi>=u[1]-1;
+  h+=`<tr><td><b>${u[0]}</b></td>
+  <td><input type="number" step="0.01" value="${u[1]}" onchange="unisData[${i}][1]=+this.value;renderUnis()"></td>
+  <td>${u[2]}</td>
+  <td><input type="number" value="${u[3]}" onchange="unisData[${i}][3]=+this.value"></td>
+  <td><span class="badge ${entra?"ok":cerca?"prog":"pend"}">${entra?"✔ Entras":cerca?"⏳ Cerca":"✘ No"}</span></td>
+  <td>${u[4]}</td></tr>`});
+ $('unis').innerHTML=h;
+ const opciones=unisData.filter(u=>mi>=u[1]).map(u=>u[0]);
+ $('uniConsejo').innerHTML=opciones.length
+  ?`✅ Con <b>${mi}</b> entrarías en: <b>${opciones.join(", ")}</b>. En Distrito Único las pones en orden de preferencia en una sola solicitud.`
+  :`⚠️ Con <b>${mi}</b> sin PCE no alcanzas ninguna. Ahí sí toca presentar PCE para subir nota, o mirar universidades con corte 5,00.`;
+}
+const maletaData=[
+ ["📄 Documentos en cabina, nunca en bodega",[
+  ["Pasaporte con visa",0],["Carta de admisión impresa",0],
+  ["Seguro médico impreso",0],["Extractos de solvencia",0],
+  ["Reserva alojamiento primer mes",0],["Copias digitales en la nube",0]]],
+ ["🧳 Maleta desde Colombia",[
+  ["Ropa de otoño, llegas en septiembre",0],["Chaqueta impermeable",0],
+  ["Zapatos cómodos para caminar",0],["Adaptador enchufe europeo tipo C/F",8],
+  ["Medicamentos personales con fórmula",0],["Algo de tu casa, foto o bandera",0]]],
+ ["🛬 Primeros 7 días en Andalucía",[
+  ["SIM española, prepago",15],["Abono transporte de tu ciudad",20],
+  ["Empadronamiento en el ayuntamiento",0],["Cita TIE, tasa 790-012",16],
+  ["Cuenta bancaria española",0],["NIE en la tarjeta TIE",0]]],
+ ["🏠 Instalación primer mes",[
+  ["Fianza habitación, 1 mes",450],["Primer mes de arriendo",450],
+  ["Mercado y aseo inicial",150],["Sábanas, toalla, cocina básica",60],
+  ["Libros y material Derecho",100]]]];
+let maletaState=maletaData.map(g=>g[1].map(()=>false));
+function renderMaleta(){
+ let total=0,listos=0,costo=0,h="";
+ maletaData.forEach((g,gi)=>{
+  h+=`<h3 style="color:#1F4E78;margin:16px 0 6px">${g[0]}</h3>`;
+  g[1].forEach((item,ii)=>{total++;costo+=item[1];
+   if(maletaState[gi]&&maletaState[gi][ii])listos++;
+   h+=`<div class="hito"><label style="display:flex;gap:8px;align-items:center;cursor:pointer">
+   <input type="checkbox" style="width:auto" ${maletaState[gi]&&maletaState[gi][ii]?"checked":""}
+   onchange="maletaState[${gi}][${ii}]=this.checked;renderMaleta()">
+   <span style="${maletaState[gi]&&maletaState[gi][ii]?"text-decoration:line-through;color:#999":""}">${item[0]}</span></label>
+   <span>${item[1]?item[1]+" €":""}</span></div>`})});
+ $('maletaLista').innerHTML=h;
+ const pct=total?listos/total*100:0;
+ $('maletaAvance').textContent=`${listos} de ${total} listos • Costo estimado llegada: ${costo.toLocaleString('es-CO')} €`;
+ $('maletaBar').style.width=pct+'%';
+ $('maletaBarTxt').textContent=pct.toFixed(0)+'%';
+}
+const qFechas=["15 Dic 2026","30 Dic 2026","15 Ene 2027","30 Ene 2027","15 Feb 2027","28 Feb 2027","15 Mar 2027","30 Mar 2027","15 Abr 2027","30 Abr 2027","15 May 2027","30 May 2027","15 Jun 2027","30 Jun 2027","15 Jul 2027","30 Jul 2027","15 Ago 2027","30 Ago 2027","15 Sep 2027","30 Sep 2027","15 Oct 2027","30 Oct 2027","15 Nov 2027","30 Nov 2027","15 Dic 2027","30 Dic 2027","15 Ene 2028","30 Ene 2028","15 Feb 2028","29 Feb 2028","15 Mar 2028","30 Mar 2028","15 Abr 2028","30 Abr 2028","15 May 2028","30 May 2028","15 Jun 2028","30 Jun 2028","15 Jul 2028","30 Jul 2028","15 Ago 2028","30 Ago 2028"];
 const esPrima=f=>f.startsWith("30 Dic")||f.startsWith("30 Jun");
 let quincenas=qFechas.map(f=>({f,aporte:0,prima:0}));
 let hormiga=[{fecha:"2026-12-05",concepto:"Ahorro Hormiga",medio:'Cajita "España 2028"',monto:30600}];
@@ -83,10 +240,33 @@ function renderCuenta(faltaCOP){
   $('ritmoDia').textContent=dias>0?fmt(faltaCOP/dias):fmt(0);
   let quincenasRestantes=36 - quincenas.filter(q=>q.aporte>0).length;
   $('ritmoQuincena').textContent=fmt(faltaCOP/Math.max(1,quincenasRestantes));
-  let hitosC=[["Apostilla 4 docs","2027-10-15"],["Solvencia 7.200 €","2027-11-30"],["UNEDasiss","2028-02-15"],["Matrícula + Carta","2028-04-15"],["CITA BLS BOGOTÁ","2028-05-25"],["VIAJE A MÁLAGA","2028-09-01"]];
+  let hitosC=[["Apostilla 4 docs","2027-10-15"],["Solvencia 7.200 €","2027-11-30"],["UNEDasiss","2028-02-15"],["Matrícula + Carta","2028-04-15"],["CITA BLS BOGOTÁ","2028-05-25"],["VIAJE A ANDALUCÍA","2028-09-01"]];
   let h="";
   hitosC.forEach(hc=>{let d=diasHasta(hc[1]); let esCita=hc[0].includes("BLS"); h+=`<div class="hito ${esCita?"cita":""}"><span><b>${hc[0]}</b> - ${hc[1]}</span><span><b>${d} días</b></span></div>`});
   $('hitosCuenta').innerHTML=h;
+}
+async function actualizarTasa(){
+  try{
+    const r=await fetch('https://api.frankfurter.app/latest?from=EUR&to=COP');
+    const d=await r.json(), nueva=d.rates.COP;
+    const anterior=+localStorage.getItem('tasaEuro')||0;
+    $('tasa').value=nueva.toFixed(2);
+    localStorage.setItem('tasaEuro',nueva);
+    calc();
+    document.dispatchEvent(new Event('input'));
+    if(anterior && nueva<anterior*0.98)
+      alert('📉 El euro bajó a $'+Math.round(nueva).toLocaleString('es-CO')+'. Buen momento para comprar divisas.');
+    else alert('✅ Tasa actualizada: $'+Math.round(nueva).toLocaleString('es-CO')+' por euro');
+  }catch(e){ alert('No pude traer la tasa, revisa tu internet.'); }
+}
+function exportarCSV(){
+  let csv="Quincena;Fecha;Aporte;Prima\n";
+  quincenas.forEach((q,i)=>csv+=`${i+1};${q.f};${q.aporte};${q.prima}\n`);
+  csv+="\nHormiga;Fecha;Concepto;Medio;Monto\n";
+  hormiga.filter(h=>h.monto>0).forEach((h,i)=>csv+=`${i+1};${h.fecha};${h.concepto};${h.medio};${h.monto}\n`);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:'text/csv'}));
+  a.download='respaldo-andalucia-2028.csv';a.click();
 }
 function calc(){
  const salario=+ $('salario').value||0, prima=+ $('prima').value||0, tasa=+ $('tasa').value||3770.31, tea=+ $('tea').value||0;
@@ -106,6 +286,27 @@ function calc(){
  $('barTotal').style.width=Math.max(avance*100, avance>0?1:0)+'%';
  $('barTotalTxt').textContent=`${(avance*100).toFixed(2)}%  -  ${fmt(totalAhorrado)}`;
  $('kpis').innerHTML=`<div class="kpi">Meta EUR<b>${fmtEUR(totalEUR)}</b></div><div class="kpi">Meta COP<b>${fmt(metaCOP)}</b></div><div class="kpi">Total ahorrado COP<b>${fmt(totalAhorrado)}</b></div><div class="kpi">Total ahorrado EUR<b>${fmtEUR(totalAhorrado/tasa)}</b></div><div class="kpi">Ahorro fijo<b>${fmt(cuota)}</b></div><div class="kpi">Dinero libre<b>${fmt(libre)}</b></div><div class="kpi">Ahorrado Quincenas<b>${fmt(qTotal)}</b></div><div class="kpi">Hormiga<b>${fmt(hormigaTotal)}</b></div><div class="kpi">Saldo pendiente<b>${fmt(falta)}</b></div><div class="kpi">Avance<b>${(avance*100).toFixed(2)}%</b></div>`;
+ const metaSolv=7200*tasa, metaGastos=metaCOP-metaSolv;
+ const paraGastos=Math.min(totalAhorrado,metaGastos);
+ const intacto=Math.min(Math.max(0,totalAhorrado-metaGastos),metaSolv);
+ $('bolsas').innerHTML=
+  `<div class="kpi">🔒 Intacto para visa<b>${fmt(intacto)}</b>${fmtEUR(intacto/tasa)} de 7.200 €</div>`+
+  `<div class="kpi">🧾 Para trámites y viaje<b>${fmt(paraGastos)}</b>${fmtEUR(paraGastos/tasa)} de ${fmtEUR(metaGastos/tasa)}</div>`;
+ const metas=[["Apostilla","2027-10-31",35],["Solvencia 7.200 €","2027-11-30",7235],
+  ["UNEDasiss","2028-02-29",7357],["Matrícula","2028-04-30",8257],["Cita BLS, todo listo","2028-05-25",10887]];
+ let sem="";
+ metas.forEach(m=>{const objetivo=m[2]*tasa;
+  const qRest=Math.max(0,Math.round(diasHasta(m[1])/15));
+  const proyeccion=totalAhorrado+cuota*qRest;
+  const estado=totalAhorrado>=objetivo?["🟢","Ya cubierto"]:proyeccion>=objetivo?["🟡","Llegas si no fallas"]:["🔴","Atrasado, sube la cuota"];
+  sem+=`<div class="hito"><span><b>${estado[0]} ${m[0]}</b> - ${m[1]}</span><span>${estado[1]}</span></div>`});
+ $('semaforo').innerHTML=sem;
+ const cv=$('grafica'),ctx=cv.getContext('2d');ctx.clearRect(0,0,1000,360);
+ let acG=0;const reales=quincenas.slice(0,36).map(q=>acG+=q.aporte+q.prima);
+ const linea=(datos,color)=>{ctx.strokeStyle=color;ctx.lineWidth=4;ctx.beginPath();
+  datos.forEach((v,i)=>{const x=40+i*(920/35),y=330-Math.min(1,v/metaCOP)*300;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()};
+ linea(quincenas.slice(0,36).map((q,i)=>metaCOP*(i+1)/36),'#bbb');
+ linea(reales,'#1F4E78');
  let metaAc=0, barrasHTML="", cubTotal=0;
  bolaData.forEach(b=>{let costo=b[2]*tasa; metaAc+=costo; let cov=Math.min(costo,Math.max(0,totalAhorrado-(metaAc-costo))); let av=costo==0?100:cov/costo*100; cubTotal+=cov;
  let color=costo==0||av>=100?"#28A745":av>0?"#1F4E78":"#e5e5e5";
@@ -142,9 +343,9 @@ function calc(){
  $('bolaKpis').innerHTML=`<div class="grid"><div class="kpi">Total Ahorrado<b>${fmt(totalAhorrado)}</b></div><div class="kpi">Total Cubierto<b>${fmt(cubTotal)}</b></div><div class="kpi">Saldo Pendiente<b>${fmt(Math.max(0,metaCOP-cubTotal))}</b></div><div class="kpi">Avance Rubros<b>${(cubTotal/(metaCOP||1)*100).toFixed(2)}%</b></div></div>`;
 }
 function addHormiga(){hormiga.push({fecha:"",concepto:"",medio:"",monto:0});calc()}
-window.calc=calc; window.addHormiga=addHormiga;
+window.calc=calc; window.addHormiga=addHormiga; window.actualizarTasa=actualizarTasa; window.exportarCSV=exportarCSV; window.renderUnis=renderUnis; window.renderMaleta=renderMaleta;
 ['salario','prima','tasa','tea'].forEach(id=>$(id).addEventListener('input',calc));
-calc();
+calc(); renderUnis(); renderMaleta();
 </script>
 <script type="module">
 import { initializeApp } from "firebase/app";
@@ -167,32 +368,64 @@ const DOC_ID = "mi-ahorro-personal";
 async function guardarFirebase(){
   if(!userFB){ alert("Conectando... espera 2 seg y vuelve a dar Guardar"); return; }
   document.getElementById('estadoSync').textContent = "Guardando...";
-  await setDoc(doc(dbFB, "ahorros", DOC_ID), {
-    quincenas, hormiga, docsState, hitosState,
-    salario: document.getElementById('salario').value,
-    prima: document.getElementById('prima').value,
-    tasa: document.getElementById('tasa').value,
-    tea: document.getElementById('tea').value,
-    actualizado: new Date().toISOString()
-  });
-  document.getElementById('estadoSync').textContent = "✅ Guardado " + new Date().toLocaleTimeString();
+  try{
+    await setDoc(doc(dbFB, "ahorros", DOC_ID), {
+      quincenas, hormiga, docsState, hitosState,
+      maletaState: JSON.stringify(maletaState),
+      salario: document.getElementById('salario').value,
+      prima: document.getElementById('prima').value,
+      tasa: document.getElementById('tasa').value,
+      tea: document.getElementById('tea').value,
+      actualizado: new Date().toISOString()
+    });
+    document.getElementById('estadoSync').textContent = "✅ Guardado " + new Date().toLocaleTimeString();
+  }catch(e){
+    document.getElementById('estadoSync').textContent = "❌ Error al guardar: " + e.message;
+  }
 }
 async function cargarFirebase(){
-  const snap = await getDoc(doc(dbFB, "ahorros", DOC_ID));
-  if(!snap.exists()){ document.getElementById('estadoSync').textContent = "✅ Conectado - Sin datos aún, guarda el primero"; return; }
-  const d = snap.data();
-  if(d.quincenas) quincenas = d.quincenas;
-  if(d.hormiga) hormiga = d.hormiga;
-  if(d.docsState) docsState = d.docsState;
-  if(d.hitosState) hitosState = d.hitosState;
-  if(d.salario) document.getElementById('salario').value = d.salario;
-  if(d.prima) document.getElementById('prima').value = d.prima;
-  if(d.tasa) document.getElementById('tasa').value = d.tasa;
-  if(d.tea) document.getElementById('tea').value = d.tea;
-  calc();
-  document.getElementById('estadoSync').textContent = "✅ Cargado desde Firebase";
+  try{
+    const snap = await getDoc(doc(dbFB, "ahorros", DOC_ID));
+    if(!snap.exists()){
+      document.getElementById('estadoSync').textContent = "✅ Conectado - Sin datos aún, guarda el primero";
+      ocultarSplash(); return;
+    }
+    const d = snap.data();
+    if(d.quincenas) quincenas = d.quincenas;
+    if(d.hormiga) hormiga = d.hormiga;
+    if(d.docsState) docsState = d.docsState;
+    if(d.hitosState) hitosState = d.hitosState;
+    if(d.maletaState) maletaState = typeof d.maletaState==="string" ? JSON.parse(d.maletaState) : d.maletaState;
+    if(d.salario) document.getElementById('salario').value = d.salario;
+    if(d.prima) document.getElementById('prima').value = d.prima;
+    if(d.tasa) document.getElementById('tasa').value = d.tasa;
+    if(d.tea) document.getElementById('tea').value = d.tea;
+    calc(); renderMaleta();
+const fGuardado = d.actualizado ? new Date(d.actualizado).toLocaleString('es-CO') : "sin fecha";
+document.getElementB6yId('estadoSync').textContent = "✅" + fGuardado;  }catch(e){
+    document.getElementById('estadoSync').textContent = "Error: " + e.message;
+  }
+  ocultarSplash();
 }
-onAuthStateChanged(authFB, u => { if(u){ userFB = u; cargarFirebase(); } else { signInAnonymously(authFB).catch(e=>{ document.getElementById('estadoSync').textContent = "Error: " + e.message; }); } });
+onAuthStateChanged(authFB, u => {
+  if(u){ userFB = u; cargarFirebase(); }
+  else { signInAnonymously(authFB).catch(e=>{
+    document.getElementById('estadoSync').textContent = "Error: " + e.message;
+    ocultarSplash();
+  }); }
+});
 window.guardarFirebase = guardarFirebase;
+let timerGuardado;
+document.addEventListener('input',()=>{
+  if(!userFB) return;
+  document.getElementById('estadoSync').textContent="✏️ Cambios sin guardar...";
+  clearTimeout(timerGuardado);
+  timerGuardado=setTimeout(guardarFirebase,2000);
+});
+document.addEventListener('change',()=>{
+  if(!userFB) return;
+  clearTimeout(timerGuardado);
+  timerGuardado=setTimeout(guardarFirebase,2000);
+});
 </script>
 </body></html>
