@@ -247,7 +247,7 @@ function renderCuenta(faltaCOP){
 }
 async function actualizarTasa(){
   try{
-    const r=await fetch('https://api.frankfurter.app/latest?from=EUR&to=COP');
+    const r=await fetch('https://open.er-api.com/v6/latest/EUR');
     const d=await r.json(), nueva=d.rates.COP;
     const anterior=+localStorage.getItem('tasaEuro')||0;
     $('tasa').value=nueva.toFixed(2);
@@ -402,7 +402,7 @@ async function cargarFirebase(){
     if(d.tea) document.getElementById('tea').value = d.tea;
     calc(); renderMaleta();
 const fGuardado = d.actualizado ? new Date(d.actualizado).toLocaleString('es-CO') : "sin fecha";
-document.getElementB6yId('estadoSync').textContent = "✅" + fGuardado;  }catch(e){
+document.getElementById('estadoSync').textContent = "✅" + fGuardado;  }catch(e){
     document.getElementById('estadoSync').textContent = "Error: " + e.message;
   }
   ocultarSplash();
