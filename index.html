@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Andalucía 2028">
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script type="importmap">{ "imports": { "firebase/app": "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js", "firebase/auth": "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js", "firebase/firestore": "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" } }</script>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,Arial;margin:0;background:#f2f6fb;color:#111}
@@ -26,7 +27,7 @@ input,select{width:100%;padding:8px;border:1px solid #bcd;border-radius:8px}inpu
 .bar{height:28px;background:#e5e5e5;border-radius:20px;overflow:hidden;position:relative}.bar i{display:block;height:100%;background:#1F4E78;transition:width .4s}.bar span{position:absolute;left:0;right:0;top:0;line-height:28px;text-align:center;font-weight:800;color:#1F4E78;font-size:13px}
 .mini{height:18px;background:#e5e5e5;border-radius:20px;overflow:hidden;position:relative}.mini i{display:block;height:100%;transition:width .4s}.mini span{position:absolute;left:0;right:0;top:0;line-height:18px;text-align:center;font-size:11px;font-weight:700}
 .badge{padding:4px 8px;border-radius:20px;font-size:12px;font-weight:700}.ok{background:#d4edda}.pend{background:#fff3cd}.prog{background:#cce5ff}
-small{color:#555}.hidden{display:none!important}.sub{color:#666;padding-left:14px}.bola-row{display:grid;grid-template-columns:170px 1fr 150px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:13px}@media(max-width:650px){.bola-row{grid-template-columns:1fr}}
+small{color:#555}.hidden{display:none!important}.sub{color:#666;padding-left:14px}.bola-row{display:grid;grid-template-columns:170px 1fr 150px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;font-size:13px}
 .count{border:2px solid #1F4E78;text-align:center}.count h1{font-size:42px;color:#1F4E78;margin:4px}.hito{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid #eee;font-size:13px}.hito b{color:#1F4E78}.hito.cita{background:#FFE0E0}.hito.cita b{color:#C00}
 .topbar{background:#fff;padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
 .topbar button{padding:9px 14px;border:0;border-radius:20px;background:#1F4E78;color:#fff;font-weight:700;cursor:pointer}
@@ -41,18 +42,67 @@ small{color:#555}.hidden{display:none!important}.sub{color:#666;padding-left:14p
 #splash small{color:#fff;opacity:.75;margin-top:12px}
 @keyframes pulso{50%{transform:scale(1.045)}}
 @keyframes cargar{from{margin-left:0}to{margin-left:60%}}
-#pin{position:fixed;inset:0;z-index:10000;background:linear-gradient(180deg,#0A1F44,#1F4E78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
-#pin img{width:110px;height:110px;border-radius:24px}
-#pin input{width:180px;text-align:center;font-size:28px;letter-spacing:10px;padding:12px;border-radius:12px;border:0}
-#pin button{padding:12px 28px;border:0;border-radius:24px;background:#D4AF37;font-weight:800;cursor:pointer}
-#pin small{color:#fff;opacity:.8}
-@media print{.tabs,.topbar,#splash,#pin{display:none!important}section{display:block!important}}
+#pin,#bloqueo{position:fixed;inset:0;z-index:10000;background:linear-gradient(180deg,#0A1F44,#1F4E78);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#pin img,#bloqueo img{width:110px;height:110px;border-radius:24px}
+#pin input,#bloqueo input{width:180px;text-align:center;font-size:28px;letter-spacing:10px;padding:12px;border-radius:12px;border:0}
+#pin button,#bloqueo button{padding:12px 28px;border:0;border-radius:24px;background:#D4AF37;font-weight:800;cursor:pointer}
+#pin small,#bloqueo small{color:#fff;opacity:.8}
+#visor{position:fixed;inset:0;z-index:10001;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+#visor img{max-width:100%;max-height:80vh;border-radius:12px}
+#visor button{padding:11px 22px;border:0;border-radius:24px;background:#D4AF37;font-weight:800;cursor:pointer}
+#visor p{color:#fff;margin:0;font-weight:700;text-align:center}
+#alertaEuro{background:#d4edda;border:2px solid #28A745;color:#155724;border-radius:12px;padding:12px;margin-bottom:12px;font-weight:800;text-align:center}
+.temaBtn{width:34px;height:34px;border-radius:50%!important;padding:0!important;border:3px solid #fff!important;box-shadow:0 1px 5px #0004}
+body.tema-verde header,body.tema-verde #btnMenu,body.tema-verde th,body.tema-verde .tabs button.on,body.tema-verde .bar i,body.tema-verde #btnSubir{background:#146c43!important}
+body.tema-verde h2,body.tema-verde .kpi b,body.tema-verde .count h1,body.tema-verde #estadoSync{color:#146c43!important}
+body.tema-verde .count{border-color:#146c43}
+body.tema-dorado header,body.tema-dorado #btnMenu,body.tema-dorado th,body.tema-dorado .tabs button.on,body.tema-dorado .bar i,body.tema-dorado #btnSubir{background:#8a6d00!important}
+body.tema-dorado h2,body.tema-dorado .kpi b,body.tema-dorado .count h1,body.tema-dorado #estadoSync{color:#8a6d00!important}
+body.tema-dorado .count{border-color:#D4AF37}
+@media print{.tabs,.topbar,#splash,#pin,#bloqueo,#visor,#btnMenu,#btnSubir{display:none!important}section{display:block!important}}
+@media(max-width:650px){
+ header{padding:12px 8px}header h1{font-size:15px}
+ main{padding:8px}.card{padding:10px;border-radius:10px}
+ .topbar{padding:8px;gap:6px}
+ .topbar button{padding:9px 8px;font-size:13px;flex:1 1 30%}
+ #estadoSync{flex:1 1 100%;text-align:center}
+ .count h1{font-size:32px}
+ table{font-size:12px}th,td{padding:6px 4px}
+ input,select{font-size:16px;padding:7px}
+ .kpi{padding:8px}.kpi b{font-size:15px}
+ .bola-row{grid-template-columns:1fr;gap:4px}
+ .hito{font-size:12px;gap:8px}
+ #splash img{width:140px;height:140px}
+}
+#btnMenu{position:sticky;top:0;z-index:20;width:100%;padding:13px;border:0;background:#0A1F44;color:#fff;font-size:16px;font-weight:800;text-align:left;cursor:pointer}
+#fondoMenu{position:fixed;inset:0;background:#0008;z-index:25}
+.tabs{position:fixed;top:0;left:0;z-index:30;height:100dvh;width:240px;flex-direction:column;overflow-y:auto;padding:16px 12px;transform:translateX(-100%);transition:transform .3s;box-shadow:4px 0 18px #0004}
+.tabs.abierto{transform:translateX(0)}
+.tabs button{text-align:left;padding:13px 14px;font-size:15px;border-radius:12px}
+#btnSubir{position:fixed;right:16px;bottom:16px;z-index:20;width:52px;height:52px;border:0;border-radius:50%;background:#1F4E78;color:#fff;font-size:24px;font-weight:800;box-shadow:0 4px 14px #0005;cursor:pointer}
+section{animation:entrar .35s ease}
+@keyframes entrar{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 </style></head><body>
+<div id="visor" class="hidden">
+  <p id="visorTitulo"></p>
+  <img id="visorImg" alt="">
+  <button onclick="document.getElementById('visor').classList.add('hidden')">Cerrar</button>
+</div>
+<div id="bloqueo" class="hidden">
+  <img src="favicon.png" alt="">
+  <h2 style="color:#fff;margin:0">🔒 Bloqueado por seguridad</h2>
+  <p style="margin:0;opacity:.85">5 minutos sin usarla</p>
+  <input id="bloqueoInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+  <button onclick="desbloquear()">Entrar</button>
+  <button onclick="entrarHuella()" style="background:#fff">👆 Entrar con huella</button>
+  <small id="bloqueoMsg"></small>
+</div>
 <div id="pin" class="hidden">
   <img src="favicon.png" alt="">
   <h2 style="color:#fff;margin:0">🔒 Tu PIN</h2>
   <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
   <button onclick="verificarPin()">Entrar</button>
+  <button onclick="entrarHuella()" style="background:#fff">👆 Entrar con huella</button>
   <small id="pinMsg"></small>
 </div>
 <div id="splash">
@@ -70,9 +120,19 @@ small{color:#555}.hidden{display:none!important}.sub{color:#666;padding-left:14p
   <button onclick="exportarCSV()">⬇️ Excel</button>
   <button onclick="window.print()">🖨️ PDF</button>
   <button onclick="localStorage.removeItem('pinHash');sessionStorage.removeItem('pinOk');location.reload()">🔑 Cambiar PIN</button>
+  <button onclick="registrarHuella()">👆 Registrar huella</button>
+  <span style="font-weight:700;font-size:13px">🎨 Color:</span>
+  <button class="temaBtn" title="Azul" onclick="cambiarColor('azul')" style="background:#1F4E78"></button>
+  <button class="temaBtn" title="Verde" onclick="cambiarColor('verde')" style="background:#146c43"></button>
+  <button class="temaBtn" title="Dorado" onclick="cambiarColor('dorado')" style="background:#D4AF37"></button>
 </div>
-<div class="tabs" id="tabs"></div><main>
+<button id="btnMenu" onclick="document.getElementById('tabs').classList.toggle('abierto');document.getElementById('fondoMenu').classList.toggle('hidden')">☰ <span id="tituloTab">📊 Resumen</span></button>
+<div id="fondoMenu" class="hidden" onclick="cerrarMenu()"></div>
+<div class="tabs" id="tabs"></div>
+<button id="btnSubir" class="hidden" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<main>
 <section id="tab-Resumen">
+<div id="alertaEuro" class="hidden"></div>
 <div class="card count"><h2>⏳ CUENTA REGRESIVA - CITA BLS 25 MAYO 2028</h2>
 <h1 id="diasFaltan">...</h1><p id="diasDetalle"></p>
 <p><b>Tu ritmo hoy:</b> <span id="ritmoDia"></span> por día para llegar • <span id="ritmoQuincena"></span> por quincena que queda</p>
@@ -99,11 +159,19 @@ small{color:#555}.hidden{display:none!important}.sub{color:#666;padding-left:14p
 <label>Origen<input class="edit" value="Cali (CLO)"></label><label>Salida<input class="edit" type="date" value="2028-05-24"></label>
 <label>Destino<input class="edit" value="Bogotá D.C. (BLS)"></label><label>Cita BLS<input class="edit" type="date" value="2028-05-25"></label>
 <label>Observación<input class="edit" value="Llegar 15 min antes • Carpeta ordenada"></label><label>Regreso<input class="edit" type="date" value="2028-05-26"></label></div>
-<p><b id="avanceCarpeta"></b> • <span id="avanceCarpetaPct"></span></p></div>
-<div class="card"><h2>13 DOCUMENTOS</h2><div style="overflow-x:auto"><table id="docs"></table></div></div></section>
+<p><b id="avanceCarpeta"></b> • <span id="avanceCarpetaPct"></span></p>
+<button onclick="descargarCarpeta()" style="padding:11px 18px;border:0;border-radius:24px;background:#28A745;color:#fff;font-weight:800;cursor:pointer">⬇️ Descargar carpeta PDF</button></div>
+<div class="card"><h2>✅ CHECKLIST VIAJE BOGOTÁ</h2><p><b id="viajeAvance"></b></p><div class="bar"><i id="viajeBar"></i><span id="viajeBarTxt"></span></div><div id="viajeLista"></div></div>
+<div class="card"><h2>13 DOCUMENTOS</h2><p><small>Toca 📷 Foto: se escanea sola, la lee con OCR y se marca Listo. Toca la foto para verla grande.</small></p><p><small id="ocrMsg"></small></p><div style="overflow-x:auto"><table id="docs"></table></div></div></section>
 <section id="tab-Hitos" class="hidden"><div class="card"><h2>HITOS</h2><p><b id="hitosTxt"></b></p><div style="overflow-x:auto"><table id="hitos"></table></div></div></section>
 <section id="tab-Quincenas" class="hidden"><div class="card"><h2>QUINCENAS</h2><div style="overflow-x:auto"><table id="quincenas"></table></div><p id="totQuincenas"></p></div></section>
-<section id="tab-Hormiga" class="hidden"><div class="card"><h2>HORMIGA - 100 filas</h2><p>Total Hormiga <b id="hormigaTotal"></b></p><div style="overflow-x:auto"><table id="hormiga"></table></div><button onclick="addHormiga()">+ Agregar fila</button></div></section>
+<section id="tab-Hormiga" class="hidden"><div class="card"><h2>HORMIGA - 100 filas</h2><p>Total Hormiga <b id="hormigaTotal"></b></p>
+<div class="grid">
+<input id="buscarHormiga" placeholder="🔎 Buscar concepto..." oninput="calc()">
+<input id="rapidoHormiga" type="number" placeholder="Monto rápido $">
+</div>
+<button onclick="hormigaRapida()" style="margin:8px 0;padding:11px 18px;border:0;border-radius:24px;background:#28A745;color:#fff;font-weight:800;cursor:pointer">+ Agregar hoy</button>
+<div style="overflow-x:auto"><table id="hormiga"></table></div><button onclick="addHormiga()">+ Agregar fila</button></div></section>
 <section id="tab-BolaDeNieve" class="hidden"><div class="card"><h2>BOLA DE NIEVE - Tabla</h2><div id="bolaKpis"></div><div style="overflow-x:auto"><table id="bola"></table></div></div></section>
 <section id="tab-Universidades" class="hidden">
 <div class="card"><h2>🎓 COMPARADOR DERECHO - ANDALUCÍA</h2>
@@ -154,14 +222,107 @@ function verificarPin(){
 window.verificarPin=verificarPin;
 if(sessionStorage.getItem('pinOk')!=='1'){
   $('pin').classList.remove('hidden');
-  $('pinMsg').textContent=localStorage.getItem('pinHash')?"Escribe tu PIN":"Primera vez: crea tu PIN de 4 dígitos";
+  $('pinMsg').textContent=localStorage.getItem('pinHash')?"Escribe tu PIN o entra con huella":"Primera vez: crea tu PIN de 4 dígitos";
   $('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')verificarPin()});
 } else $('pin').remove();
+function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
+function deB64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer}
+async function registrarHuella(){
+ if(!window.PublicKeyCredential){alert("Tu celular no deja huella aquí. Debe estar en https.");return}
+ try{
+  const cred=await navigator.credentials.create({publicKey:{
+   challenge:crypto.getRandomValues(new Uint8Array(32)),
+   rp:{name:"Andalucía 2028",id:location.hostname},
+   user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"andalucia2028",displayName:"Andalucía 2028"},
+   pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+   authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},
+   timeout:60000}});
+  localStorage.setItem('huellaId',b64(cred.rawId));
+  alert("✅ Huella registrada. Ya puedes entrar con 👆");
+ }catch(e){alert("No se pudo registrar la huella: "+e.message)}
+}
+async function entrarHuella(){
+ const id=localStorage.getItem('huellaId');
+ if(!id){alert("Primero entra con PIN y toca Registrar huella arriba.");return}
+ try{
+  await navigator.credentials.get({publicKey:{
+   challenge:crypto.getRandomValues(new Uint8Array(32)),
+   rpId:location.hostname,
+   allowCredentials:[{type:"public-key",id:deB64(id)}],
+   userVerification:"required",timeout:60000}});
+  sessionStorage.setItem('pinOk','1');
+  const p=$('pin'); if(p)p.remove();
+  $('bloqueo').classList.add('hidden');
+  reiniciarBloqueo();
+ }catch(e){alert("Huella no reconocida, entra con PIN.")}
+}
+window.registrarHuella=registrarHuella;window.entrarHuella=entrarHuella;
+let timerBloqueo;
+function reiniciarBloqueo(){
+ clearTimeout(timerBloqueo);
+ timerBloqueo=setTimeout(()=>{
+  if(!localStorage.getItem('pinHash'))return;
+  if(!$('bloqueo').classList.contains('hidden'))return;
+  $('bloqueoInput').value="";$('bloqueoMsg').textContent="";
+  $('bloqueo').classList.remove('hidden');
+ },5*60*1000);
+}
+function desbloquear(){
+ const p=$('bloqueoInput').value;
+ if(p.length!==4){$('bloqueoMsg').textContent="Son 4 dígitos";return}
+ if(hashPin(p)==localStorage.getItem('pinHash')){
+  $('bloqueo').classList.add('hidden');reiniciarBloqueo();
+ }else{$('bloqueoMsg').textContent="❌ PIN incorrecto";$('bloqueoInput').value=""}
+}
+window.desbloquear=desbloquear;
+$('bloqueoInput').addEventListener('keydown',e=>{if(e.key==='Enter')desbloquear()});
+['click','touchstart','keydown','input'].forEach(ev=>document.addEventListener(ev,()=>{
+ if($('bloqueo').classList.contains('hidden'))reiniciarBloqueo();
+},{passive:true}));
+reiniciarBloqueo();
+function cambiarColor(color){
+ document.body.classList.remove('tema-verde','tema-dorado');
+ if(color!=='azul')document.body.classList.add('tema-'+color);
+ localStorage.setItem('temaColor',color);
+ document.dispatchEvent(new Event('change'));
+}
+window.cambiarColor=cambiarColor;
+cambiarColor(localStorage.getItem('temaColor')||'azul');
+function revisarEuro(tasa){
+ const caja=$('alertaEuro'); if(!caja)return;
+ const limite=3800;
+ if(tasa && tasa<limite){
+  caja.textContent="📉 ¡Euro barato! Está a "+fmt(tasa)+", por debajo de "+fmt(limite)+". Buen momento para comprar divisas.";
+  caja.classList.remove('hidden');
+ }else caja.classList.add('hidden');
+}
+window.revisarEuro=revisarEuro;
 const tabs=["Resumen","ViajeBogota","Hitos","Quincenas","Hormiga","BolaDeNieve","Universidades","Maleta"];
-tabs.forEach(t=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{tabs.forEach(x=>$('tab-'+x).classList.add('hidden'));document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));$('tab-'+t).classList.remove('hidden');b.classList.add('on')};if(t=='Resumen')b.classList.add('on');$('tabs').appendChild(b)});
+const iconos={Resumen:"📊 Resumen",ViajeBogota:"✈️ ViajeBogota",Hitos:"🎯 Hitos",Quincenas:"💰 Quincenas",Hormiga:"🐜 Hormiga",BolaDeNieve:"❄️ BolaDeNieve",Universidades:"🎓 Universidades",Maleta:"🧳 Maleta"};
+tabs.forEach(t=>{let b=document.createElement('button');b.textContent=iconos[t];b.onclick=()=>{cerrarMenu();$('tituloTab').textContent=iconos[t];tabs.forEach(x=>$('tab-'+x).classList.add('hidden'));document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));const s=$('tab-'+t);s.classList.remove('hidden');s.style.animation='none';void s.offsetWidth;s.style.animation='';b.classList.add('on');window.scrollTo(0,0)};if(t=='Resumen')b.classList.add('on');$('tabs').appendChild(b)});
+function cerrarMenu(){$('tabs').classList.remove('abierto');$('fondoMenu').classList.add('hidden')}
+window.cerrarMenu=cerrarMenu;
+window.addEventListener('scroll',()=>{$('btnSubir').classList.toggle('hidden',window.scrollY<400)});
 const presMain=[["1. Fondo solvencia (12 meses x 600 €)",7200,"Intacto desde Nov 2027","Requisito IPREM"],["2. Matrícula 1er año Derecho",900,"Abr-May 2028","60 créditos ECTS"],["3. Seguro médico privado anual",550,"Mayo 2028","Sin copagos"],["4. Tiquetes aéreos (Ida y regreso)",1100,"May-Jul 2028","Colombia-España"],["5. Trámites",337,"Oct 2027-Jun 2028","Suma sub-rubros"],["6. Instalación (Fianza + TIE)",800,"Ago-Sep 2028","Fianza + TIE"]];
 const presSub=[["5.1 Apostilla (4 docs)",35,"Oct-Nov 2027","Diploma, acta, notas, Saber 11"],["5.2 UNEDasiss",122,"Feb 2028","Homologación"],["5.3 Visado + BLS",95,"May-Jun 2028","Pago Bogotá"],["5.4 Certificado médico RSI 2005",85,"Mayo 2028","Médico autorizado"]];
 const docsList=[[1,"Impreso Solicitud Visado Nacional","Original + 1 copia","No","Diligenciado y firmado"],["2","Fotografía carné","1 foto pegada","No","Fondo blanco"],["3","Pasaporte vigente","Original + copia pág. datos","No","1 año vigencia"],["4","Cédula","Original + copia ambas caras","No","Residencia Bogotá"],["5","Confirmación Cita BLS","Impreso 1 copia","No","Web BLS"],["6","Carta Admisión Andalucía","Original + copia","No","Derecho, presencial"],["7","Pago Matrícula","Impreso + copia","No","60 créditos ~900 €"],["8","Cuestionario Estudios","Original firmado + copia","No","Alojamiento Andalucía"],["9","Solvencia 100% IPREM","Originales + copias","No","Extractos 6 meses ≥7.200 €"],["10","Seguro Médico Español","Certificado + copia","No","Sin copagos"],["11","Antecedentes Penales","Original apostillado + copia","Sí","Vigencia 3 meses"],["12","Certificado Médico RSI 2005","Original + copia","No","Médico autorizado"],["13","Pago BLS","Pago presencial","No","Exento tasa consular"]];
+const viajeData=["🧳 Maleta lista","📁 Carpeta con los 13 documentos","✈️ Tiquete Cali - Bogotá","✈️ Tiquete Bogotá - Cali","🏨 Hotel / hospedaje en Bogotá","🪪 Cédula y pasaporte en mano","📱 Confirmación cita BLS en el celular","💵 Dinero para pago BLS","🔌 Cargador del celular","⏰ Llegar 15 min antes a BLS"];
+let viajeCheck=viajeData.map(()=>false);
+function renderViaje(){
+ let listos=viajeCheck.filter(Boolean).length,h="";
+ viajeData.forEach((item,i)=>{
+  h+=`<div class="hito"><label style="display:flex;gap:8px;align-items:center;cursor:pointer">
+  <input type="checkbox" style="width:auto" ${viajeCheck[i]?"checked":""}
+  onchange="viajeCheck[${i}]=this.checked;renderViaje();document.dispatchEvent(new Event('change'))">
+  <span style="${viajeCheck[i]?"text-decoration:line-through;color:#999":""}">${item}</span></label>
+  <span>${viajeCheck[i]?"✔":""}</span></div>`});
+ $('viajeLista').innerHTML=h;
+ const pct=viajeData.length?listos/viajeData.length*100:0;
+ $('viajeAvance').textContent=`${listos} de ${viajeData.length} listos para Bogotá`;
+ $('viajeBar').style.width=pct+'%';
+ $('viajeBarTxt').textContent=pct.toFixed(0)+'%';
+}
+window.renderViaje=renderViaje;
 const hitosData=[["Dic 2026","Finanzas","Abrir cuenta alto rendimiento y ahorro quincenal","Cajita España 2028","Listo"],["Ene 2027","Académico","Descargar Saber 11 y verificar diploma/acta","Validar nombres","Pendiente"],["Jun 2027","Finanzas","Prima junio $1,5M + Bloque 1 divisas ~$15M","Tasa favorable","Pendiente"],["Oct-Nov 2027","Académico","Apostillar diploma, acta, notas y Saber 11","4 docs (35 €)","Pendiente"],["Nov 2027","Finanzas","HITO: 7.200 € solvencia","IPREM 12 meses","Pendiente"],["Dic 2027","Finanzas","Prima diciembre + extractos estables 6 meses","Sin atípicos","Pendiente"],["Ene-Feb 2028","Académico","UNEDasiss (5,000/10, sin PCE)","122 €","Pendiente"],["Mar 2028","Universidad","Preinscripción Distrito Único (Derecho)","Gratis","Pendiente"],["Abr-May 2028","Universidad","Matrícula ~900 € + carta admisión","Para visa","Pendiente"],["May-Jun 2028","Visa Bogotá","Cita BLS, seguro, RSI","Ver ViajeBogota","Pendiente"],["Jun-Ago 2028","Finanzas / Viaje","Ahorro refuerzo + tiquetes","Colchón","Pendiente"],["Sep 2028","Andalucía","Viajar, empadronarse, TIE 30 días","790-012 + fianza","Pendiente"]];
 const bolaData=[["Certificado Saber 11 + Diploma y Acta","Ene 2027",0],["Preinscripción Distrito Único","Mar 2028",0],["Empadronamiento y Tasa TIE (790-012)","Sep 2028",20],["Apostilla (4 docs)","Oct-Nov 2027",35],["Certificado médico RSI 2005","May 2028",85],["Tasa visado + BLS","May-Jun 2028",95],["UNEDasiss","Ene-Feb 2028",122],["Seguro médico anual","May 2028",550],["Instalación (Fianza piso)","Ago-Sep 2028",780],["Matrícula 1er año Derecho","Abr-May 2028",900],["Tiquetes aéreos","May-Jul 2028",1100],["Fondo Solvencia IPREM","Nov 2027",7200]];
 let unisData=[
@@ -231,6 +392,131 @@ let quincenas=qFechas.map(f=>({f,aporte:0,prima:0}));
 let hormiga=[{fecha:"2026-12-05",concepto:"Ahorro Hormiga",medio:'Cajita "España 2028"',monto:30600}];
 for(let i=1;i<100;i++) hormiga.push({fecha:"",concepto:"",medio:"",monto:0});
 let docsState=docsList.map(()=> "Pendiente");
+let docsFotos=docsList.map(()=>"");
+function escanearFoto(c){
+ const ctx=c.getContext('2d');
+ const img=ctx.getImageData(0,0,c.width,c.height),d=img.data;
+ let min=255,max=0;
+ for(let i=0;i<d.length;i+=4){
+  const g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+  if(g<min)min=g; if(g>max)max=g;
+ }
+ const rango=Math.max(1,max-min);
+ for(let i=0;i<d.length;i+=4){
+  let g=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+  g=((g-min)/rango)*255;
+  g=g>200?255:g<90?g*0.75:g;
+  d[i]=d[i+1]=d[i+2]=g;
+ }
+ ctx.putImageData(img,0,0);
+}
+async function leerOCR(i,foto){
+ const msg=$('ocrMsg');
+ if(!window.Tesseract){if(msg)msg.textContent="OCR no cargó, revisa internet.";return}
+ if(msg)msg.textContent="🔎 Leyendo documento "+(i+1)+"... espera unos segundos";
+ try{
+  const r=await Tesseract.recognize(foto,'spa');
+  const texto=(r.data.text||"").toUpperCase();
+  const reglas=[
+   [2,["PASAPORTE","PASSPORT"]],
+   [3,["CEDULA","CÉDULA","IDENTIFICACION","IDENTIFICACIÓN","REPUBLICA DE COLOMBIA"]],
+   [10,["ANTECEDENTES","PENALES","POLICIA","POLICÍA"]],
+   [9,["SEGURO","POLIZA","PÓLIZA","ASISTENCIA MEDICA","ASISTENCIA MÉDICA"]],
+   [5,["ADMISION","ADMISIÓN","UNIVERSIDAD","MATRICULA","MATRÍCULA"]],
+   [11,["CERTIFICADO MEDICO","CERTIFICADO MÉDICO","REGLAMENTO SANITARIO","RSI"]],
+   [4,["BLS","CITA","VISADO"]],
+   [0,["SOLICITUD DE VISADO","VISADO NACIONAL"]]
+  ];
+  let detectado=-1;
+  for(const [idx,palabras] of reglas){
+   if(palabras.some(p=>texto.includes(p))){detectado=idx;break}
+  }
+  if(detectado===-1){
+   if(msg)msg.textContent="🔎 OCR: no pude identificar el documento "+(i+1)+", revísalo tú.";
+  }else if(detectado===i){
+   if(msg)msg.textContent="✅ OCR: sí es "+docsList[i][1];
+  }else{
+   if(msg)msg.textContent="⚠️ OCR: esto parece "+docsList[detectado][1]+", pero lo pusiste en "+docsList[i][1];
+   alert("⚠️ Esto parece "+docsList[detectado][1]+", pero lo pusiste en "+docsList[i][1]+". Revisa si va ahí.");
+  }
+ }catch(e){if(msg)msg.textContent="OCR falló: "+e.message}
+}
+function fotoDoc(i,input){
+ const f=input.files[0]; if(!f)return;
+ const img=new Image();
+ img.onload=()=>{
+  const c=document.createElement('canvas');
+  const esc=Math.min(1,1200/img.width);
+  c.width=img.width*esc;c.height=img.height*esc;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  escanearFoto(c);
+  docsFotos[i]=c.toDataURL('image/jpeg',0.72);
+  docsState[i]="Listo"; calc();
+  document.dispatchEvent(new Event('change'));
+  leerOCR(i,docsFotos[i]);
+ };
+ img.src=URL.createObjectURL(f);
+}
+window.fotoDoc=fotoDoc;
+function verFoto(i){
+ if(!docsFotos[i])return;
+ $('visorTitulo').textContent=(i+1)+". "+docsList[i][1];
+ $('visorImg').src=docsFotos[i];
+ $('visor').classList.remove('hidden');
+}
+window.verFoto=verFoto;
+function borrarFoto(i){
+ if(!confirm("¿Borrar la foto de "+docsList[i][1]+"?"))return;
+ docsFotos[i]="";
+ docsState[i]="Pendiente";
+ calc();
+ document.dispatchEvent(new Event('change'));
+}
+window.borrarFoto=borrarFoto;
+function descargarCarpeta(){
+ const conFoto=docsList.filter((d,i)=>docsFotos[i]);
+ if(!conFoto.length){alert("Todavía no tienes fotos. Toma al menos una.");return}
+ let h=`<html><head><title>Carpeta BLS - Andalucía 2028</title>
+ <style>body{font-family:Arial;margin:24px}h1{color:#1F4E78;text-align:center}
+ .doc{page-break-after:always;text-align:center}
+ .doc h2{color:#1F4E78}.doc img{max-width:100%;max-height:85vh}
+ .falta{color:#C00;font-weight:700}</style></head><body>
+ <h1>CARPETA BLS - DERECHO ANDALUCÍA 2028</h1>
+ <p style="text-align:center">${conFoto.length} de 13 documentos con foto</p>`;
+ docsList.forEach((d,i)=>{
+  h+=`<div class="doc"><h2>${i+1}. ${d[1]}</h2>
+  <p>${d[2]} • Apostilla: ${d[3]} • ${d[4]} • Estado: ${docsState[i]}</p>
+  ${docsFotos[i]?`<img src="${docsFotos[i]}">`:`<p class="falta">SIN FOTO TODAVÍA</p>`}
+  </div>`;
+ });
+ h+=`</body></html>`;
+ const w=window.open("","_blank");
+ w.document.write(h); w.document.close();
+ setTimeout(()=>w.print(),600);
+}
+window.descargarCarpeta=descargarCarpeta;
+function guardarLocal(){
+ try{localStorage.setItem('respaldoLocal',JSON.stringify({
+  quincenas,hormiga,docsState,docsFotos,hitosState,maletaState,viajeCheck,
+  tema:localStorage.getItem('temaColor')||'azul',
+  salario:$('salario').value,prima:$('prima').value,
+  tasa:$('tasa').value,tea:$('tea').value}))}catch(e){}
+}
+function cargarLocal(){
+ try{const d=JSON.parse(localStorage.getItem('respaldoLocal'));if(!d)return false;
+  quincenas=d.quincenas||quincenas;hormiga=d.hormiga||hormiga;
+  docsState=d.docsState||docsState;docsFotos=d.docsFotos||docsFotos;
+  hitosState=d.hitosState||hitosState;maletaState=d.maletaState||maletaState;
+  viajeCheck=d.viajeCheck||viajeCheck;
+  if(d.tema)cambiarColor(d.tema);
+  if(d.salario)$('salario').value=d.salario;if(d.prima)$('prima').value=d.prima;
+  if(d.tasa)$('tasa').value=d.tasa;if(d.tea)$('tea').value=d.tea;
+  calc();renderMaleta();renderViaje();return true}catch(e){return false}
+}
+document.addEventListener('input',guardarLocal);
+document.addEventListener('change',guardarLocal);
+window.addEventListener('offline',()=>{$('estadoSync').textContent="📴 Sin internet, guardado en el celular"});
+window.addEventListener('online',()=>{$('estadoSync').textContent="✅ Volvió internet";if(window.guardarFirebase)guardarFirebase()});
 let hitosState=hitosData.map(r=>r[4]);
 function diasHasta(fechaStr){let hoy=new Date(); hoy.setHours(0,0,0,0); let f=new Date(fechaStr); return Math.max(0,Math.ceil((f-hoy)/(1000*60*60*24)));}
 function renderCuenta(faltaCOP){
@@ -252,9 +538,11 @@ async function actualizarTasa(){
     const anterior=+localStorage.getItem('tasaEuro')||0;
     $('tasa').value=nueva.toFixed(2);
     localStorage.setItem('tasaEuro',nueva);
-    calc();
+    calc(); revisarEuro(nueva);
     document.dispatchEvent(new Event('input'));
-    if(anterior && nueva<anterior*0.98)
+    if(nueva<3800)
+      alert('📉 ¡Euro barato! Está a $'+Math.round(nueva).toLocaleString('es-CO')+'. Buen momento para comprar divisas.');
+    else if(anterior && nueva<anterior*0.98)
       alert('📉 El euro bajó a $'+Math.round(nueva).toLocaleString('es-CO')+'. Buen momento para comprar divisas.');
     else alert('✅ Tasa actualizada: $'+Math.round(nueva).toLocaleString('es-CO')+' por euro');
   }catch(e){ alert('No pude traer la tasa, revisa tu internet.'); }
@@ -270,6 +558,7 @@ function exportarCSV(){
 }
 function calc(){
  const salario=+ $('salario').value||0, prima=+ $('prima').value||0, tasa=+ $('tasa').value||3770.31, tea=+ $('tea').value||0;
+ revisarEuro(tasa);
  const totalEUR=7200+900+550+1100+337+800;
  const metaCOP=totalEUR*tasa;
  const hormigaTotal=hormiga.reduce((a,b)=>a+(+b.monto||0),0);
@@ -319,8 +608,8 @@ function calc(){
  $('presupuesto').innerHTML=h;
  let listo=docsState.filter(x=>x=="Listo").length;
  $('avanceCarpeta').textContent=`${listo} de ${docsState.length} documentos listos`; $('avanceCarpetaPct').textContent=(listo/docsState.length*100).toFixed(0)+"%";
- let dh=`<tr><th>#</th><th>Documento</th><th>Formato</th><th>Apostilla?</th><th>Obs.</th><th>Estado</th></tr>`;
- docsList.forEach((d,i)=>{dh+=`<tr><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td><td>${d[4]}</td><td><select onchange="docsState[${i}]=this.value;calc()"><option ${docsState[i]=="Pendiente"?"selected":""}>Pendiente</option><option ${docsState[i]=="En progreso"?"selected":""}>En progreso</option><option ${docsState[i]=="Listo"?"selected":""}>Listo</option></select></td></tr>`});
+ let dh=`<tr><th>#</th><th>Documento</th><th>Foto</th><th>Estado</th></tr>`;
+ docsList.forEach((d,i)=>{dh+=`<tr><td>${d[0]}</td><td><b>${d[1]}</b><br><small>${d[2]} • Apostilla: ${d[3]}<br>${d[4]}</small></td><td>${docsFotos[i]?`<img src="${docsFotos[i]}" onclick="verFoto(${i})" style="width:70px;border-radius:8px;display:block;margin-bottom:4px;cursor:pointer"><button onclick="borrarFoto(${i})" style="background:#C00;color:#fff;border:0;padding:7px 10px;border-radius:20px;font-weight:700;cursor:pointer;margin-bottom:4px;display:block">🗑️ Borrar</button>`:""}<label style="background:#1F4E78;color:#fff;padding:7px 10px;border-radius:20px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-block">📷 Foto<input type="file" accept="image/*" capture="environment" style="display:none" onchange="fotoDoc(${i},this)"></label></td><td><select onchange="docsState[${i}]=this.value;calc()"><option ${docsState[i]=="Pendiente"?"selected":""}>Pendiente</option><option ${docsState[i]=="En progreso"?"selected":""}>En progreso</option><option ${docsState[i]=="Listo"?"selected":""}>Listo</option></select></td></tr>`});
  $('docs').innerHTML=dh;
  let hl=hitosState.filter(x=>x=="Listo").length;
  $('hitosTxt').textContent=`${hl} de ${hitosState.length} hitos - ${(hl/hitosState.length*100).toFixed(0)}%`;
@@ -333,7 +622,8 @@ function calc(){
  qh+=`<tr><td></td><td><b>TOTALES</b></td><td><b>${fmt(sumD)}</b></td><td><b>${fmt(sumE)}</b></td><td><b>${fmt(quincenas.reduce((a,b)=>a+b.aporte,0))}</b></td><td><b>${fmt(quincenas.reduce((a,b)=>a+b.prima,0))}</b></td><td><b>${fmt(acum)}</b></td><td></td><td><b>${fmt(sumJ)}</b></td><td></td></tr>`;
  $('quincenas').innerHTML=qh; $('totQuincenas').textContent=`${fmt(qTotal)} • Este es Resumen`;
  let hac=0, hh2=`<tr><th>#</th><th>Fecha</th><th>Concepto</th><th>Medio</th><th>Monto E</th><th>Acumulado F</th><th>EUR G</th></tr>`;
- hormiga.forEach((r,i)=>{hac+=+r.monto||0; hh2+=`<tr><td>${i+1}</td><td><input type="date" value="${r.fecha}" onchange="hormiga[${i}].fecha=this.value;calc()"></td><td><input value="${r.concepto}" onchange="hormiga[${i}].concepto=this.value"></td><td><input value="${r.medio}" onchange="hormiga[${i}].medio=this.value"></td><td><input type="number" value="${r.monto}" onchange="hormiga[${i}].monto=+this.value||0;calc()"></td><td>${fmt(hac)}</td><td>${fmtEUR(hac/tasa)}</td></tr>`});
+ const buscar=($('buscarHormiga')?.value||"").toLowerCase();
+ hormiga.forEach((r,i)=>{hac+=+r.monto||0; if(buscar && !(r.concepto||"").toLowerCase().includes(buscar))return; hh2+=`<tr><td>${i+1}</td><td><input type="date" value="${r.fecha}" onchange="hormiga[${i}].fecha=this.value;calc()"></td><td><input value="${r.concepto}" onchange="hormiga[${i}].concepto=this.value"></td><td><input value="${r.medio}" onchange="hormiga[${i}].medio=this.value"></td><td><input type="number" value="${r.monto}" onchange="hormiga[${i}].monto=+this.value||0;calc()"></td><td>${fmt(hac)}</td><td>${fmtEUR(hac/tasa)}</td></tr>`});
  $('hormiga').innerHTML=hh2; $('hormigaTotal').textContent=fmt(hormigaTotal);
  let bh=`<tr><th>Orden</th><th>Trámite</th><th>Fecha</th><th>EUR</th><th>COP</th><th>Cubierto</th><th>Avance</th><th>Estado</th></tr>`; let m2=0;
  bolaData.forEach((b,i)=>{let costo=b[2]*tasa; m2+=costo; let cov=Math.min(costo,Math.max(0,totalAhorrado-(m2-costo))); let av=costo==0?1:cov/costo;
@@ -343,9 +633,21 @@ function calc(){
  $('bolaKpis').innerHTML=`<div class="grid"><div class="kpi">Total Ahorrado<b>${fmt(totalAhorrado)}</b></div><div class="kpi">Total Cubierto<b>${fmt(cubTotal)}</b></div><div class="kpi">Saldo Pendiente<b>${fmt(Math.max(0,metaCOP-cubTotal))}</b></div><div class="kpi">Avance Rubros<b>${(cubTotal/(metaCOP||1)*100).toFixed(2)}%</b></div></div>`;
 }
 function addHormiga(){hormiga.push({fecha:"",concepto:"",medio:"",monto:0});calc()}
+function hormigaRapida(){
+ const m=+$('rapidoHormiga').value||0;
+ if(!m){alert("Escribe el monto");return}
+ let fila=hormiga.find(h=>!h.monto);
+ if(!fila){hormiga.push({fecha:"",concepto:"",medio:"",monto:0});fila=hormiga[hormiga.length-1]}
+ fila.fecha=new Date().toISOString().slice(0,10);
+ fila.concepto="Ahorro Hormiga"; fila.medio='Cajita "España 2028"'; fila.monto=m;
+ $('rapidoHormiga').value=""; calc();
+ document.dispatchEvent(new Event('change'));
+}
+window.hormigaRapida=hormigaRapida;
 window.calc=calc; window.addHormiga=addHormiga; window.actualizarTasa=actualizarTasa; window.exportarCSV=exportarCSV; window.renderUnis=renderUnis; window.renderMaleta=renderMaleta;
 ['salario','prima','tasa','tea'].forEach(id=>$(id).addEventListener('input',calc));
-calc(); renderUnis(); renderMaleta();
+calc(); renderUnis(); renderMaleta(); renderViaje();
+if(!navigator.onLine){cargarLocal();$('estadoSync').textContent="📴 Sin internet, guardado en el celular";ocultarSplash()}
 </script>
 <script type="module">
 import { initializeApp } from "firebase/app";
@@ -370,7 +672,8 @@ async function guardarFirebase(){
   document.getElementById('estadoSync').textContent = "Guardando...";
   try{
     await setDoc(doc(dbFB, "ahorros", DOC_ID), {
-      quincenas, hormiga, docsState, hitosState,
+      quincenas, hormiga, docsState, hitosState, docsFotos, viajeCheck,
+      tema: localStorage.getItem('temaColor')||'azul',
       maletaState: JSON.stringify(maletaState),
       salario: document.getElementById('salario').value,
       prima: document.getElementById('prima').value,
@@ -394,15 +697,19 @@ async function cargarFirebase(){
     if(d.quincenas) quincenas = d.quincenas;
     if(d.hormiga) hormiga = d.hormiga;
     if(d.docsState) docsState = d.docsState;
+    if(d.docsFotos) docsFotos = d.docsFotos;
     if(d.hitosState) hitosState = d.hitosState;
+    if(d.viajeCheck) viajeCheck = d.viajeCheck;
+    if(d.tema) cambiarColor(d.tema);
     if(d.maletaState) maletaState = typeof d.maletaState==="string" ? JSON.parse(d.maletaState) : d.maletaState;
     if(d.salario) document.getElementById('salario').value = d.salario;
     if(d.prima) document.getElementById('prima').value = d.prima;
     if(d.tasa) document.getElementById('tasa').value = d.tasa;
     if(d.tea) document.getElementById('tea').value = d.tea;
-    calc(); renderMaleta();
-const fGuardado = d.actualizado ? new Date(d.actualizado).toLocaleString('es-CO') : "sin fecha";
-document.getElementById('estadoSync').textContent = "✅" + fGuardado;  }catch(e){
+    calc(); renderMaleta(); renderViaje(); guardarLocal();
+    const fGuardado = d.actualizado ? new Date(d.actualizado).toLocaleString('es-CO') : "sin fecha";
+    document.getElementById('estadoSync').textContent = "✅" + fGuardado;
+  }catch(e){
     document.getElementById('estadoSync').textContent = "Error: " + e.message;
   }
   ocultarSplash();
